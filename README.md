@@ -2,8 +2,9 @@
 
 > **⚠️ AI Assistant Notice**: Before proceeding, please read **[.agent/rules/ai_collaboration_rules.md](.agent/rules/ai_collaboration_rules.md)** for operational boundaries and safety protocols.
 
-> **Author**: GeminiCLI Antigravity
-> **🗺️ Documentation Map**: 請參閱 **[doc/MAP.md](doc/MAP.md)** 以快速掌握專案文件全貌與閱讀優先級。
+> **Author**: GeminiCLI Antigravity  
+> **🗺️ Documentation Map**: 請參閱 **[doc/MAP.md](doc/MAP.md)** 以快速掌握專案文件全貌與閱讀優先級。  
+> **📋 Development Workflow**: 所有新功能開發請遵循 **[開發流程準則](doc/DEVELOPMENT_WORKFLOW.md)** (需求規格 → 技術設計 → 原型)
 
 本專案為 POS (Point of Sale) 系統,旨在提供商品管理、套餐設定、會員管理及後台設定等功能。
 
@@ -49,6 +50,7 @@
 
 - **[需求文件總覽](doc/requirements/)** - 需求文件目錄索引
   - **[核心需求規格書](doc/requirements/pos_requirements.md)** - 業主確認的核心功能需求 (商品、套餐、會員、設定管理)
+  - **[報表系統規格書](doc/requirements/reporting_system_spec.md)** - 完整的報表系統設計 (營收、商品、訂單、會員、庫存、支付分析)
   - **[建議補充功能](doc/requirements/suggested_features.md)** - 待確認的進階功能清單 (訂單、廚房、庫存、報表等 11 大模組)
   - **[業主原始需求](業主需求.md)** - 原始需求筆記存檔
 
@@ -80,6 +82,13 @@
 
 ## 開發指南
 
+- **[開發流程準則](doc/DEVELOPMENT_WORKFLOW.md)** - ⭐ 必讀!標準開發流程規範
+  - 三階段開發流程 (需求規格文件 → 技術設計文件 → 原型 Demo)
+  - 整合式文件結構 (需求定義 + 功能規劃合併為單一文件)
+  - 各階段產出標準與品質檢查清單
+  - 文件組織結構與命名規範
+  - AI 協作模式下的流程調整
+  - 效益評估與持續改進
 - **[開發指南](doc/DEVELOPMENT_GUIDE.md)** - 完整的開發文件
   - 環境需求與專案初始化
   - 專案結構說明 (後端 NestJS + 前端 Vue.js)
