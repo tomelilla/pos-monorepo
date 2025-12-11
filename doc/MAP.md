@@ -11,6 +11,7 @@
 | **[核心需求規格書](requirements/pos_requirements.md)** | 定義 POS 核心功能 (商品、客製化選項、訂單、會員、ERP)。 | ✅ **已確認 (Stable)** |
 | **[系統架構設計](architecture/system_architecture.md)** | 五層架構、技術選型與系統邊界。 | ✅ **已確認 (Stable)** |
 | **[建議補充功能](requirements/suggested_features.md)** | 待討論的進階功能池 (KDS, 報表等)。 | 📝 **規劃中 (Draft)** |
+| **[部署模式比較](requirements/pos_deployment_modes.md)** | 分析硬體成本與功能差異 (通用 vs 限定)。 | ✅ **已確認 (Stable)** |
 
 ## 🟡 Level 2: 執行細節 (Implementation Specs)
 **查閱用**。開發時的詳細依據，通常由技術負責人維護。您只需在我們回報「架構調整」時抽樣檢查。

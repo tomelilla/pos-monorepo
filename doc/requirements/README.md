@@ -18,6 +18,14 @@
   - 進銷存/ERP 擴充 (原物料、配方、庫存作業)
   - 零售業適配 (多款式規格、條碼管理、成品庫存)
 
+### 部署與硬體選型
+
+- **[pos_deployment_modes.md](pos_deployment_modes.md)** - POS 部署模式比較與功能分類  
+  詳細比較傳統 POS、iPad POS 與手機模式的差異，並提供功能對照表：
+  - **通用功能 (Universal)**: 所有模式皆支援的核心軟體功能
+  - **限定功能 (Specific)**: 依賴特定硬體 (印表機/錢箱/掃描槍) 的功能
+
+
 ### 擴充功能建議
 
 - **[suggested_features.md](suggested_features.md)** - 建議補充功能清單  

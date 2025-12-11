@@ -27,6 +27,7 @@
 ## 📊 最新專案狀態 (Project Status)
 
 - ✅ **核心需求**: 完成餐飲 (F&B) 與零售 (Retail) 雙模式的需求定義。
+- ✅ **部署策略**: 完成 **[部署模式比較](doc/requirements/pos_deployment_modes.md)**，明確定義「軟體通用功能」與「硬體限定功能」的邊界。
 - ✅ **資料庫設計**: 完成涵蓋 ERP、多商戶、會員的完整 Schema (v1.0)。
 - ✅ **API 規格**: 完成 **Hybrid 架構** 設計 (POS 端 GraphQL + 後台 RESTful)。
 - ✅ **原型開發**:
@@ -59,6 +60,7 @@
 
 - **[需求文件總覽](doc/requirements/)** - 需求文件目錄索引
   - **[核心需求規格書](doc/requirements/pos_requirements.md)** - 業主確認的核心功能需求 (商品、套餐、會員、設定管理)
+  - **[POS 部署模式比較](doc/requirements/pos_deployment_modes.md)** - 分析傳統 POS、iPad POS 與手機模式的成本與功能差異，並區分 **[通用軟體功能] vs [硬體限定功能]**。
   - **[報表系統規格書](doc/requirements/reporting_system_spec.md)** - 完整的報表系統設計 (營收、商品、訂單、會員、庫存、支付分析)
   - **[建議補充功能](doc/requirements/suggested_features.md)** - 待確認的進階功能清單 (訂單、廚房、庫存、報表等 11 大模組)
   - **[業主原始需求](業主需求.md)** - 原始需求筆記存檔
