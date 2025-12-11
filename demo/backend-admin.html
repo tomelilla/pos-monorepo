@@ -438,6 +438,7 @@
       /* Flex layout for sticky header/footer */
       flex-direction: column;
       animation: slideIn 0.3s ease;
+      overflow: hidden;
     }
 
     .modal-body {
@@ -466,6 +467,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .modal-header h3 {
@@ -481,10 +483,6 @@
       cursor: pointer;
     }
 
-    .modal-body {
-      padding: 24px;
-    }
-
     .modal-footer {
       padding: 20px 24px;
       border-top: 1px solid var(--border);
@@ -492,6 +490,7 @@
       justify-content: flex-end;
       gap: 12px;
       background: var(--bg-light);
+      flex-shrink: 0;
     }
 
     .btn-secondary {
@@ -749,9 +748,13 @@
         </div>
 
         <!-- Tabs -->
-        <div style="display: flex; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border);">
-          <div style="padding: 10px 20px; border-bottom: 2px solid var(--accent); color: var(--accent); font-weight: 600; cursor: pointer;">會員列表</div>
-          <div style="padding: 10px 20px; color: var(--text-gray); cursor: pointer;" onclick="alert('等級設定功能請點擊上方按鈕')">等級規則</div>
+        <div
+             style="display: flex; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border);">
+          <div
+               style="padding: 10px 20px; border-bottom: 2px solid var(--accent); color: var(--accent); font-weight: 600; cursor: pointer;">
+            會員列表</div>
+          <div style="padding: 10px 20px; color: var(--text-gray); cursor: pointer;"
+               onclick="alert('等級設定功能請點擊上方按鈕')">等級規則</div>
         </div>
 
         <div class="data-container">
@@ -884,46 +887,65 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="form-section"
-           id="sectionCustomization">
-        <h4 class="section-title">🛠️ 客製選項 (餐飲專用)</h4>
-        <div id="customOptionsList">
-          <!-- Option Groups will be added here -->
+
+        <div class="form-section"
+             id="sectionCustomization">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4 class="section-title"
+                style="margin-bottom:0;">🛠️ 客製選項 (全域管理)</h4>
+            <button type="button"
+                    class="btn-secondary"
+                    style="font-size:12px; padding:4px 8px;"
+                    onclick="openTemplateManager()">⚙️ 管理選項庫</button>
+          </div>
+          <p style="font-size:12px; color:#666; margin-bottom:12px; margin-top:4px;">
+            從選項庫選擇要套用的客製化群組，支援多語系。</p>
+
+          <!-- List of Added Options -->
+          <div id="customOptionsList"
+               style="margin-bottom: 12px;">
+            <!-- Items will be rendered here by JS -->
+          </div>
+
+          <!-- Add Option Control -->
+          <div style="display: flex; gap: 8px;">
+            <select id="templateSelector"
+                    class="form-input"
+                    style="flex:1;">
+              <!-- Options populated by JS -->
+            </select>
+            <button class="btn-secondary"
+                    type="button"
+                    onclick="addTemplateToProduct()">加入</button>
+          </div>
         </div>
+
+        <div class="form-section">
+          <h4 class="section-title">🌐 多語系設定</h4>
+          <div class="form-group">
+            <label class="form-label">商品名稱 (English)</label>
+            <input type="text"
+                   class="form-input"
+                   id="inputNameEn"
+                   placeholder="e.g. Latte">
+          </div>
+          <div class="form-group">
+            <label class="form-label">商品名稱 (日本語)</label>
+            <input type="text"
+                   class="form-input"
+                   id="inputNameJa"
+                   placeholder="例: カフェラテ">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button class="btn-secondary"
-                style="width: 100%; margin-top: 12px; border-style: dashed;"
-                onclick="addOptionGroup()">
-          + 新增選項群組
-        </button>
-      </div>
-
-      <div class="form-section">
-        <h4 class="section-title">🌐 多語系設定</h4>
-        <div class="form-group">
-          <label class="form-label">商品名稱 (English)</label>
-          <input type="text"
-                 class="form-input"
-                 id="inputNameEn"
-                 placeholder="e.g. Latte">
-        </div>
-        <div class="form-group">
-          <label class="form-label">商品名稱 (日本語)</label>
-          <input type="text"
-                 class="form-input"
-                 id="inputNameJa"
-                 placeholder="例: カフェラテ">
-        </div>
+                onclick="closeProductModal()">取消</button>
+        <button class="btn-primary"
+                onclick="saveProduct()">儲存</button>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn-secondary"
-              onclick="closeProductModal()">取消</button>
-      <button class="btn-primary"
-              onclick="saveProduct()">儲存</button>
-    </div>
-  </div>
   </div>
 
   <!-- Material Modal -->
@@ -987,6 +1009,41 @@
                 onclick="saveMaterial()">儲存</button>
       </div>
     </div>
+  </div>
+  </div>
+
+  <!-- Template Manager Modal -->
+  <div class="modal"
+       id="templateManagerModal">
+    <div class="modal-content"
+         style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>客製化選項庫管理</h3>
+        <button class="btn-close"
+                onclick="closeTemplateManager()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+          <button class="btn-primary"
+                  onclick="alert('Demo: 新增功能待實作')">+ 新增選項群組</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>選項群組名稱</th>
+              <th>包含選項</th>
+              <th style="width: 100px; text-align: right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="templateManagerBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary"
+                onclick="closeTemplateManager()">關閉</button>
+      </div>
     </div>
   </div>
 
@@ -1054,7 +1111,38 @@
       },
     ];
 
+    // Materials Data
+    let materials = [
+      { id: 1, name: '義式咖啡豆', category: 'raw', unit: 'kg', stock: 25, safety: 10, cost: 800 },
+      { id: 2, name: '鮮奶', category: 'raw', unit: 'L', stock: 8, safety: 15, cost: 120 },
+      { id: 3, name: '紅茶葉', category: 'raw', unit: 'kg', stock: 5, safety: 3, cost: 500 },
+      { id: 4, name: '珍珠', category: 'raw', unit: 'kg', stock: 12, safety: 5, cost: 200 },
+      { id: 5, name: '外帶杯 (中)', category: 'packaging', unit: '個', stock: 150, safety: 100, cost: 5 },
+      { id: 6, name: '吸管', category: 'packaging', unit: '支', stock: 80, safety: 200, cost: 0.5 }
+    ];
+
+    // Members Data
+    let members = [
+      { id: 1, name: '王小明', phone: '0912-345-678', level: 'Gold', points: 1250, spending: 25000, status: 'active' },
+      { id: 2, name: '李美華', phone: '0923-456-789', level: 'Silver', points: 580, spending: 12000, status: 'active' },
+      { id: 3, name: '張大偉', phone: '0934-567-890', level: 'Bronze', points: 120, spending: 3500, status: 'active' }
+    ];
+
+    // Levels Data
+    let levels = [
+      { name: 'Bronze (銅牌)', discount: 1.0, multiplier: 1, threshold: 0 },
+      { name: 'Silver (銀牌)', discount: 0.95, multiplier: 1.2, threshold: 10000 },
+      { name: 'Gold (金牌)', discount: 0.9, multiplier: 1.5, threshold: 20000 }
+    ];
+
     let editingId = null;
+    let editingProductId = null;
+    let editingMaterialId = null;
+
+    // Login Function
+    function login() {
+      document.getElementById('loginScreen').classList.add('hidden');
+    }
 
     // Dynamic Options Logic
     function addOptionGroup(data = { title: '', options: [] }) {
@@ -1067,14 +1155,14 @@
       div.style.borderRadius = '8px';
       div.style.marginBottom = '12px';
       div.innerHTML = `
-            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                <input type="text" class="form-input option-title-input" placeholder="選項標題 (如: 甜度)" value="${data.title}" style="width: 70%;">
-                <button type="button" class="action-btn action-delete" onclick="this.parentElement.parentElement.remove()">移除</button>
-            </div>
-            <div class="tags-input-container" onclick="this.querySelector('input').focus()">
-                ${data.options.map(opt => `<span class="tag">${opt}<span class="tag-remove" onclick="removeTag(this)">×</span></span>`).join('')}
-                <input type="text" class="tags-input" placeholder="輸入選項後按 Enter (如: 半糖)" onkeydown="handleTagInput(event)">
-            </div>
+            \u003cdiv style=\"display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center;\"\u003e
+                \u003cinput type=\"text\" class=\"form-input option-title-input\" placeholder=\"選項標題 (如: 甜度)\" value=\"${data.title}\" style=\"flex: 1; margin-right: 8px;\"\u003e
+                \u003cbutton type=\"button\" class=\"action-btn action-delete\" onclick=\"this.parentElement.parentElement.remove()\" style=\"flex-shrink: 0;\"\u003e移除\u003c/button\u003e
+            \u003c/div\u003e
+            \u003cdiv class=\"tags-input-container\" onclick=\"this.querySelector('input').focus()\" style=\"word-wrap: break-word;\"\u003e
+                ${data.options.map(opt => `\u003cspan class=\"tag\"\u003e${opt}\u003cspan class=\"tag-remove\" onclick=\"removeTag(this)\"\u003e×\u003c/span\u003e\u003c/span\u003e`).join('')}
+                \u003cinput type=\"text\" class=\"tags-input\" placeholder=\"輸入選項後按 Enter (如: 半糖)\" onkeydown=\"handleTagInput(event)\"\u003e
+            \u003c/div\u003e
         `;
       container.appendChild(div);
     }
@@ -1427,17 +1515,7 @@
 
 
     // --- Member Functions ---
-    let members = [
-      { id: 1, name: '王小明', phone: '0912345678', level: 'Gold', points: 150, spending: 12500, status: 'active' },
-      { id: 2, name: '陳美麗', phone: '0988777666', level: 'Bronze', points: 30, spending: 2800, status: 'active' },
-      { id: 3, name: '林大山', phone: '0955112233', level: 'Silver', points: 85, spending: 8900, status: 'inactive' }
-    ];
 
-    let levels = [
-      { id: 1, name: '銅牌會員', discount: 1.0, multiplier: 1.0, threshold: 0 },
-      { id: 2, name: '銀牌會員', discount: 0.95, multiplier: 1.2, threshold: 5000 },
-      { id: 3, name: '金牌會員', discount: 0.9, multiplier: 1.5, threshold: 10000 }
-    ];
 
     function renderMembers() {
       const tbody = document.getElementById('memberTableBody');
@@ -1492,11 +1570,175 @@
 
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
-        renderProducts();
-        renderMaterials();
-        renderMembers();
+      renderProducts();
+      renderMaterials();
+      renderMembers();
     });
+
+    // --- NEW: Option Templates Implementation ---
+
+    // 1. Data Structure for Option Templates
+    let optionTemplates = [
+      {
+        id: 'opt_sugar',
+        title: { zh: '甜度', en: 'Sugar Level', ja: '甘さ' },
+        options: [
+          { zh: '正常', en: 'Regular', ja: '普通' },
+          { zh: '少糖', en: 'Less Sugar', ja: '少なめ' },
+          { zh: '半糖', en: 'Half Sugar', ja: '半分' },
+          { zh: '無糖', en: 'No Sugar', ja: 'なし' }
+        ]
+      },
+      {
+        id: 'opt_ice',
+        title: { zh: '冰塊', en: 'Ice Level', ja: '氷' },
+        options: [
+          { zh: '正常', en: 'Regular', ja: '普通' },
+          { zh: '少冰', en: 'Less Ice', ja: '少なめ' },
+          { zh: '去冰', en: 'No Ice', ja: 'なし' },
+          { zh: '熱飲', en: 'Hot', ja: 'ホット' }
+        ]
+      },
+      {
+        id: 'opt_size',
+        title: { zh: '尺寸', en: 'Size', ja: 'サイズ' },
+        options: [
+          { zh: '中杯', en: 'Medium', ja: 'Mサイズ' },
+          { zh: '大杯', en: 'Large', ja: 'Lサイズ' }
+        ]
+      }
+    ];
+
+    // Helper: Get Template Name
+    function getTemplateName(templateId) {
+      const t = optionTemplates.find(x => x.id === templateId);
+      return t ? `${t.title.zh} (${t.title.en})` : templateId;
+    }
+
+    // 2. Product Modal Logic Updates
+    // Current product's selected template IDs
+    let currentProductOptionIds = [];
+
+    // Render the customization section in Product Modal
+    function renderProductCustomizationUI() {
+      const container = document.getElementById('customOptionsList');
+      container.innerHTML = '';
+
+      if (currentProductOptionIds.length === 0) {
+        container.innerHTML = `<div style="color: #999; font-style: italic; padding: 10px; text-align: center;">尚未選擇任何客製化選項</div>`;
+      } else {
+        currentProductOptionIds.forEach((tempId, index) => {
+          const template = optionTemplates.find(t => t.id === tempId);
+          if (!template) return;
+
+          const div = document.createElement('div');
+          div.className = 'form-group';
+          div.style.background = '#f8f9fa';
+          div.style.padding = '12px';
+          div.style.borderRadius = '8px';
+          div.style.marginBottom = '8px';
+          div.style.display = 'flex';
+          div.style.justifyContent = 'space-between';
+          div.style.alignItems = 'center';
+
+          div.innerHTML = `
+            <div>
+              <div style="font-weight: bold; color: var(--text-dark);">${template.title.zh} / ${template.title.en}</div>
+              <div style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">
+                ${template.options.map(o => o.zh).join(', ')}
+              </div>
+            </div>
+            <button type="button" class="action-btn action-delete" onclick="removeProductOption('${tempId}')">移除</button>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      // Render the "Add" select dropdown
+      renderTemplateSelector();
+    }
+
+    function renderTemplateSelector() {
+      const select = document.getElementById('templateSelector');
+      if (!select) return;
+
+      // Filter out already selected options
+      const available = optionTemplates.filter(t => !currentProductOptionIds.includes(t.id));
+
+      select.innerHTML = '<option value="">-- 選擇要加入的選項群組 --</option>';
+      available.forEach(t => {
+        select.innerHTML += `<option value="${t.id}">${t.title.zh} (${t.title.en})</option>`;
+      });
+    }
+
+    function addTemplateToProduct() {
+      const select = document.getElementById('templateSelector');
+      const val = select.value;
+      if (val) {
+        currentProductOptionIds.push(val);
+        renderProductCustomizationUI();
+      }
+    }
+
+    function removeProductOption(id) {
+      currentProductOptionIds = currentProductOptionIds.filter(x => x !== id);
+      renderProductCustomizationUI();
+    }
+
+    // Opens the Modal to Manage Templates
+    function openTemplateManager() {
+      renderTemplateManagerList();
+      document.getElementById('templateManagerModal').classList.add('active');
+    }
+
+    function closeTemplateManager() {
+      document.getElementById('templateManagerModal').classList.remove('active');
+      // Refresh selector in product modal in case changes were made
+      renderTemplateSelector();
+    }
+
+    // 3. Template Manager Logic
+    function renderTemplateManagerList() {
+      const tbody = document.getElementById('templateManagerBody');
+      tbody.innerHTML = optionTemplates.map(t => `
+          <tr>
+            <td>
+               <b>${t.title.zh}</b><br>
+               <span style="font-size:12px; color:#666">${t.title.en}</span>
+            </td>
+            <td>
+               <span style="font-size:12px;">${t.options.map(o => o.zh).join(', ').substring(0, 20)}...</span>
+            </td>
+            <td style="text-align: right;">
+               <button class="action-btn" onclick="alert('Demo: 編輯功能待實作')">✏️</button>
+               <button class="action-btn action-delete" onclick="alert('Demo: 刪除功能待實作')">🗑️</button>
+            </td>
+          </tr>
+       `).join('');
+    }
+
+    // Override openProductModal to load data
+    const originalOpenProductModal = openProductModal;
+    openProductModal = function () {
+      originalOpenProductModal(); // Call original to open modal and reset basic fields
+
+      // Load existing options if editing
+      const product = editingProductId ? products.find(p => p.id === editingProductId) : null;
+
+      // In a real app, products would store references to template IDs.
+      // For this demo, we'll just mock it or reset it.
+      // Let's assume some products have defaults for demo purposes
+      if (product && product.category === 'coffee') {
+        currentProductOptionIds = ['opt_sugar', 'opt_ice'];
+      } else {
+        currentProductOptionIds = [];
+      }
+
+      renderProductCustomizationUI();
+    }
+
   </script>
 </body>
 
 </html>
+```

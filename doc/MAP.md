@@ -8,7 +8,7 @@
 
 | 文件名稱 | 說明 | 狀態 |
 | :--- | :--- | :--- |
-| **[核心需求規格書](requirements/pos_requirements.md)** | 定義 POS 核心功能 (商品、訂單、會員、ERP)。 | ✅ **已確認 (Stable)** |
+| **[核心需求規格書](requirements/pos_requirements.md)** | 定義 POS 核心功能 (商品、客製化選項、訂單、會員、ERP)。 | ✅ **已確認 (Stable)** |
 | **[系統架構設計](architecture/system_architecture.md)** | 五層架構、技術選型與系統邊界。 | ✅ **已確認 (Stable)** |
 | **[建議補充功能](requirements/suggested_features.md)** | 待討論的進階功能池 (KDS, 報表等)。 | 📝 **規劃中 (Draft)** |
 
