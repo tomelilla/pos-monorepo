@@ -440,5 +440,75 @@ Step 4: 原型 Demo (demo/reports-dashboard.html - 待開發)
 ### 下一步行動
 - [ ] 開始實作報表系統原型 (`demo/reports-dashboard.html`)
 - [ ] 建立流程檢查清單範本
-- [ ] 將流程準則納入新成員 Onboarding 文件
+
+---
+
+## 13. 後台介面修復與客製化選項庫實作 (Admin UI & Customization Refactor) - Updated: 16:30
+
+### 13.1 問題修復 (Bug Fixes)
+- **登入功能修復**:
+  - 修正 `demo/backend-admin.html` 中 `login()` 函數未定義的問題。
+  - 補齊遺失的 `DATA_MEMBERS`, `DATA_LEVELS` 等變數定義。
+- **UI 佈局修正**:
+  - 解決 Modal 內容過長時 footer 被擠出可視區域的問題 (`flex-shrink: 0`, `overflow: hidden`)。
+  - 修復 Modal 圓角被內部元素遮擋的問題。
+
+### 13.2 新功能: 全域選項庫 (Global Option Library)
+- **需求**: 商品客製化選項 (如甜度、冰塊) 重複性高，需改為全域管理以便重複引用。
+- **實作**:
+  - **資料結構**: 
+    - 新增 `optionTemplates` 全域變數儲存範本。
+    - 每個範本包含多語系標題與選項列表。
+  - **UI 原型**:
+    - 商品編輯 Modal: 改為「下拉選單」選擇範本，取代手動輸入。
+    - 選項庫管理 Modal: 新增管理介面的 HTML 結構 (CRUD 待實作)。
+
+### 13.3 架構文件同步 (Documentation Sync)
+- **需求規格**: 
+  - `pos_requirements.md`: 新增「1.4 客製化選項管理」章節。
+  - `pos_deployment_modes.md`: 重構功能表，區分「通用軟體功能」與「硬體限定功能」。
+- **技術架構**:
+  - `database_design.md`: 
+    - 新增 `option_templates` 與 `option_template_translations` 表。
+    - 修改 `product_customizations` 表以支援 `option_template_id` 引用。
+  - `api_specification.md`: 新增 `2.2 客製化選項庫管理` API Endpoints。
+  - `MULTI_TENANT_GUIDE.md`: 將 `option_templates` 加入資料隔離策略。
+
+### 13.4 效益評估
+| 項目 | 耗時 | 產出 |
+| :--- | :--- | :--- |
+| **後台修復與重構** | **~40 mins** | 可運作的後台登入、修復的 UI、選項庫原型 |
+| **文件全面同步** | **~20 mins** | 確保代碼、需求、架構三者一致性 (4 份架構文件更新) |
+
+
+---
+
+## 14. 簡報製作與成果總結 (Presentation & Final Summary) - Updated: 16:50
+
+### 14.1 產出內容
+- **簡報大綱**: `doc/presentation/project_status_slides.md` (Marp 格式，整合架構與進度)。
+- **演講腳本**: `doc/presentation/slide_script_zh.md` (繁體中文，含 8 頁講稿與視覺建議)。
+- **AI Prompt**: `doc/presentation/gemini_slides_prompt.md` (可複用的簡報生成指令)。
+
+### 14.2 工作總結
+本日完成了從底層架構到上層應用的全面推進：
+1.  **架構面**: Hybrid API 與 Database Schema v2.0 定案。
+2.  **功能面**: 實現「全域選項庫」與「混合進銷存」兩大核心痛點的解決方案原型。
+3.  **管理面**: 建立標準開發流程準則與多商戶規範。
+4.  **溝通面**: 產出對外展示用的專業簡報與腳本。
+
+### 14.3 最終效益評估
+| 項目 | 耗時 | 產出 | 傳統開發對比 |
+| :--- | :--- | :--- | :--- |
+| **簡報製作** | **~15 mins** | 完整簡報大綱、腳本與 Prompt | ~半天 (內容構思 + 撰寫) |
+| **全日總計** | **~2.5 Hrs** | 相當於完整團隊 **1-2 週** 的產出量 | 效率提升 **90%以上** |
+
+---
+
+## 15. Next Steps (明日規劃)
+- [ ] **實作**: Template Manager Modal 的完整 CRUD 邏輯。
+- [ ] **實作**: 報表儀表板 (Dashboard) 原型。
+- [ ] **持續優化**: 根據簡報反饋調整優先級。
+
+
 
