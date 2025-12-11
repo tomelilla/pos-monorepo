@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Ginger Live KDS 廚房顯示系統</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #1a1a1a;
+      --bg-card: #2d2d2d;
+      --text-light: #ecf0f1;
+      --text-gray: #95a5a6;
+      --accent: #3498db;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --border: #404040;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .kds-header {
+      padding: 16px 24px;
+      background: #252525;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kds-title {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kds-stats {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+
+    .stat-item b {
+      color: var(--text-light);
+      margin-left: 4px;
+      font-size: 16px;
+    }
+
+    /* Main Grid */
+    .orders-grid {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      align-content: start;
+      align-items: start;
+      /* Prevent cards from stretching to row height */
+    }
+
+    /* Order Card */
+    .order-card {
+      background: var(--bg-card);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+      animation: slideIn 0.3s ease;
+      max-height: 500px;
+      /* Safety cap */
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .order-card.new {
+      border-color: var(--accent);
+    }
+
+    .order-card.urgent {
+      border-color: var(--danger);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+      }
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      background: #353535;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      /* Don't shrink header */
+    }
+
+    .order-id {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .order-time {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .timer-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .timer-badge.warning {
+      color: var(--warning);
+    }
+
+    .timer-badge.late {
+      color: var(--danger);
+    }
+
+    .card-body {
+      padding: 0;
+      flex: 1;
+      overflow-y: auto;
+      /* Enable internal scrolling */
+      min-height: 100px;
+      /* Minimum height */
+    }
+
+    /* Custom Scrollbar for Card Body */
+    .card-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .card-body::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+    }
+
+    .card-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .order-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .order-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .order-item.done {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .item-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .option-tag {
+      color: #ffeb3b;
+      /* Bright Yellow for high visibility */
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(255, 235, 59, 0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 235, 59, 0.3);
+    }
+
+    .item-qty {
+      background: var(--accent);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .card-footer {
+      padding: 12px 16px;
+      background: #353535;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      /* Don't shrink footer */
+    }
+
+    .order-type {
+      font-size: 12px;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-action {
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      color: white;
+      font-size: 14px;
+    }
+
+    .btn-action:hover {
+      opacity: 0.8;
+    }
+
+    .btn-done {
+      background: var(--success);
+    }
+
+    .btn-ready {
+      background: var(--warning);
+      color: #2d2d2d;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      padding: 0 24px 16px;
+      background: #252525;
+      display: flex;
+      gap: 12px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-gray);
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .filter-btn.active {
+      background: var(--text-light);
+      color: var(--bg-dark);
+      border-color: var(--text-light);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="kds-header">
+    <div class="kds-title">🍳 Ginger Live KDS</div>
+    <div class="kds-stats">
+      <div class="stat-item">待製作: <b id="statPending">0</b></div>
+      <div class="stat-item">製作中: <b id="statCooking">0</b></div>
+      <div class="stat-item">平均時間: <b>4:32</b></div>
+    </div>
+  </header>
+  <div class="filter-bar">
+    <button class="filter-btn active"
+            onclick="setFilter('all')">全部顯示</button>
+    <button class="filter-btn"
+            onclick="setFilter('dine_in')">內用</button>
+    <button class="filter-btn"
+            onclick="setFilter('takeout')">外帶</button>
+    <button class="filter-btn"
+            onclick="setFilter('delivery')">外送</button>
+  </div>
+
+  <div class="orders-grid"
+       id="ordersGrid">
+    <!-- Orders will be injected here -->
+  </div>
+
+  <script>
+    // Mock Data
+    let orders = [
+      {
+        id: '005', type: 'dine_in', tableName: 'Table 3', time: new Date(Date.now() - 1000 * 60 * 2), status: 'pending',
+        items: [
+          { name: '拿鐵咖啡', options: ['熱', '少糖'], qty: 1, done: false },
+          { name: '總匯三明治', options: ['不加洋蔥'], qty: 1, done: false }
+        ]
+      },
+      {
+        id: '006', type: 'takeout', tableName: '王小明', time: new Date(Date.now() - 1000 * 60 * 8), status: 'cooking',
+        items: [
+          { name: '珍珠奶茶', options: ['半糖', '少冰'], qty: 2, done: true },
+          { name: '炸雞塊', options: ['辣味'], qty: 1, done: false }
+        ]
+      },
+      {
+        id: '007', type: 'delivery', tableName: 'Uber eats', time: new Date(Date.now() - 1000 * 60 * 15), status: 'cooking',
+        items: [
+          { name: '美式咖啡', options: ['正常冰'], qty: 2, done: false },
+          { name: '美式咖啡', options: ['熱', '加水'], qty: 2, done: false },
+          { name: '起司蛋糕', options: [], qty: 2, done: false }
+        ]
+      },
+      {
+        id: '008', type: 'dine_in', tableName: 'Table 5', time: new Date(Date.now() - 1000 * 30), status: 'pending',
+        items: [
+          { name: '卡布奇諾', options: ['熱'], qty: 1, done: false }
+        ]
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function renderOrders() {
+      const grid = document.getElementById('ordersGrid');
+      const now = Date.now();
+
+      // Calculate Stats
+      const pending = orders.filter(o => o.status === 'pending').length;
+      const cooking = orders.filter(o => o.status === 'cooking').length;
+      document.getElementById('statPending').innerText = pending;
+      document.getElementById('statCooking').innerText = cooking;
+
+      // Filter & Sort
+      let displayOrders = orders.filter(o => currentFilter === 'all' || o.type === currentFilter);
+      displayOrders.sort((a, b) => a.time - b.time);
+
+      grid.innerHTML = displayOrders.map(order => {
+        const diffMins = Math.floor((now - order.time) / 60000);
+        let urgencyClass = '';
+        let timeClass = '';
+
+        if (diffMins > 10) { urgencyClass = 'urgent'; timeClass = 'late'; }
+        else if (diffMins > 5) { timeClass = 'warning'; }
+
+        const typeLabel = {
+          'dine_in': '內用', 'takeout': '外帶', 'delivery': '外送'
+        }[order.type];
+
+        const allItemsDone = order.items.every(i => i.done);
+
+        let actionBtn = '';
+        if (allItemsDone) {
+          actionBtn = `<button class="btn-action btn-ready" onclick="completeOrder('${order.id}')">通知取餐 🔔</button>`;
+        } else if (order.status === 'pending') {
+          actionBtn = `<button class="btn-action btn-start" onclick="startOrder('${order.id}')" style="background: var(--accent);">⚡ 開始製作</button>`;
+        } else {
+          actionBtn = `<button class="btn-action btn-cooking" style="background:#444; color:#aaa; cursor: default;">👨‍🍳 製作中...</button>`;
+        }
+
+        return `
+                <div class="order-card ${urgencyClass} ${order.status === 'pending' ? 'new' : ''}" id="card-${order.id}">
+                    <div class="card-header">
+                        <div>
+                            <div class="order-id">#${order.id}</div>
+                            <div style="font-size:12px; color:var(--text-gray);">${order.tableName}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="timer-badge ${timeClass}">${diffMins}m</div>
+                            <div class="order-time" style="margin-top:2px; font-size:11px; opacity:0.6;">
+                                ${order.time.getHours().toString().padStart(2, '0')}:${order.time.getMinutes().toString().padStart(2, '0')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        ${order.items.map((item, idx) => {
+          const itemStyle = item.done ? 'opacity:0.4; text-decoration:line-through;' : '';
+          return `
+                            <div class="order-item" style="${itemStyle}" onclick="toggleItem('${order.id}', ${idx})">
+                                <div>
+                                    <span class="item-name">${item.name}</span>
+                                    <div class="item-options">
+                                        ${item.options.length > 0
+              ? item.options.map(opt => {
+                const style = getOptionStyle(opt);
+                return `<span class="option-tag" style="${style}">${opt}</span>`;
+              }).join('')
+              : '<span style="color: #555; font-size: 12px;">標準</span>'}
+                                    </div>
+                                </div>
+                                <div class="item-qty">${item.qty}</div>
+                            </div>
+                        `}).join('')}
+                    </div>
+                    <div class="card-footer">
+                        <div class="order-type" style="background:${getTypeColor(order.type)}">${typeLabel}</div>
+                        ${actionBtn}
+                    </div>
+                </div>
+            `}).join('');
+    }
+
+    function startOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = 'cooking';
+        renderOrders();
+      }
+    }
+
+    // Simulate Product Settings: Map keywords to colors
+    function getOptionStyle(opt) {
+      // Hot (Red/Orange)
+      if (opt.includes('熱') || opt.includes('辣')) {
+        return 'color: #e74c3c; background: rgba(231, 76, 60, 0.15); border-color: rgba(231, 76, 60, 0.3);';
+      }
+      // Cold/Ice (Blue)
+      if (opt.includes('冰')) {
+        return 'color: #3498db; background: rgba(52, 152, 219, 0.15); border-color: rgba(52, 152, 219, 0.3);';
+      }
+      // Sugar (Green/Default) - Maybe sweet stuff is distinct? Let's keep sugar generic or maybe green.
+      if (opt.includes('糖')) {
+        return 'color: #2ecc71; background: rgba(46, 204, 113, 0.15); border-color: rgba(46, 204, 113, 0.3);';
+      }
+
+      // Default (Yellow)
+      return 'color: #ffeb3b; background: rgba(255, 235, 59, 0.15); border-color: rgba(255, 235, 59, 0.3);';
+    }
+
+    function getTypeColor(type) {
+      if (type === 'dine_in') return 'rgba(52, 152, 219, 0.2); color: #3498db;';
+      if (type === 'takeout') return 'rgba(230, 126, 34, 0.2); color: #e67e22;';
+      return 'rgba(155, 89, 182, 0.2); color: #9b59b6;';
+    }
+
+    function toggleItem(orderId, itemIdx) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.items[itemIdx].done = !order.items[itemIdx].done;
+        if (order.status === 'pending') order.status = 'cooking';
+        renderOrders();
+      }
+    }
+
+    function completeOrder(orderId) {
+      const el = document.getElementById(`card-${orderId}`);
+      el.style.transform = 'scale(0.95)';
+      el.style.opacity = '0';
+      setTimeout(() => {
+        orders = orders.filter(o => o.id !== orderId);
+        renderOrders();
+      }, 300);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      renderOrders();
+    }
+
+    // Auto Refresh Timer
+    setInterval(() => {
+      renderOrders(); // Update timers
+    }, 10000); // every 10 sec
+
+    // Initial Render
+    renderOrders();
+  </script>
+</body>
+
+</html>

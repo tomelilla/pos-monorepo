@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Ginger Live POS 收銀系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2C3E50;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --text-dark: #2C3E50;
+            --text-gray: #7F8C8D;
+            --bg-white: #FFFFFF;
+            --bg-gray: #F8F9FA;
+            --bg-dark: #34495E;
+            --border: #E8ECEF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-gray);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .pos-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: 100vh;
+        }
+
+        /* Left Panel - Products */
+        .products-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-white);
+        }
+
+        .pos-header {
+            background: var(--primary);
+            color: var(--bg-white);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pos-logo {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .pos-info {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .categories-bar {
+            display: flex;
+            gap: 8px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .category-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-white);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: var(--bg-white);
+            border-color: var(--primary);
+        }
+
+        .products-grid {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            align-content: start;
+        }
+
+        .product-item {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .product-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .product-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .product-item.out-of-stock {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f8f9fa;
+        }
+
+        .product-item.out-of-stock:hover {
+            border-color: var(--border);
+            box-shadow: none;
+        }
+
+        .out-of-stock-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Right Panel - Cart */
+        .cart-panel {
+            background: var(--bg-dark);
+            color: var(--bg-white);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .order-number {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-name {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .cart-item-remove {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px 12px;
+            margin-left: 12px;
+            margin-top: -2px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            opacity: 0.6;
+            line-height: 1;
+        }
+
+        .cart-item-remove:hover {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.2);
+            opacity: 1;
+        }
+
+        .cart-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--bg-white);
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .qty-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .qty-value {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .cart-item-price {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 60px 20px;
+            opacity: 0.5;
+        }
+
+        .cart-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .cart-summary {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .summary-row.total {
+            font-size: 24px;
+            font-weight: 700;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cart-actions {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--bg-white);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-checkout {
+            background: var(--success);
+            color: var(--bg-white);
+        }
+
+        .btn-checkout:hover {
+            background: #229954;
+        }
+
+        .btn-checkout:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+        }
+
+        /* Payment Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .payment-option {
+            cursor: pointer;
+        }
+
+        .payment-option input {
+            display: none;
+        }
+
+        .payment-card {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .payment-option input:checked+.payment-card {
+            border-color: var(--primary);
+            background: var(--bg-gray);
+        }
+
+        .payment-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .payment-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: var(--bg-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-confirm {
+            background: var(--success);
+            color: var(--bg-white);
+        }
+
+        /* Success Modal */
+        .success-modal {
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--success);
+            color: var(--bg-white);
+            font-size: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            animation: successPop 0.5s ease;
+        }
+
+        @keyframes successPop {
+            0% {
+                transform: scale(0);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .success-amount {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 24px;
+        }
+
+        .success-message {
+            color: var(--text-gray);
+            margin-bottom: 24px;
+        }
+
+        /* Invoice Styles */
+        .invoice-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .invoice-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-dark);
+        }
+
+        .invoice-types {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .invoice-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-white);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .invoice-btn.active {
+            background: var(--primary);
+            color: var(--bg-white);
+            border-color: var(--primary);
+        }
+
+        .invoice-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            display: none;
+        }
+
+        .invoice-input.active {
+            display: block;
+        }
+
+        /* Customization Modal Styles */
+        .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-dark);
+        }
+
+        .option-choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .option-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg-white);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .option-btn.active {
+            background: var(--primary);
+            color: var(--bg-white);
+            border-color: var(--primary);
+        }
+
+        .cart-item-options {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+
+        .cart-item-content {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 12px;
+            font-size: 13px;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pos-container">
+        <!-- Left Panel - Products -->
+        <div class="products-panel">
+            <div class="pos-header">
+                <div class="pos-logo">☕ Ginger Live POS</div>
+                <div class="pos-info">
+                    <button class="settings-btn"
+                            onclick="openSettingsModal()">⚙️ 設定</button>
+                    收銀員: Admin | 信義店
+                </div>
+            </div>
+
+            <div class="categories-bar">
+                <button class="category-btn active"
+                        onclick="filterCategory('all')">全部</button>
+                <button class="category-btn"
+                        onclick="filterCategory('coffee')">咖啡</button>
+                <button class="category-btn"
+                        onclick="filterCategory('tea')">茶飲</button>
+                <button class="category-btn"
+                        onclick="filterCategory('dessert')">甜點</button>
+                <button class="category-btn"
+                        onclick="filterCategory('meal')">輕食</button>
+            </div>
+
+            <div class="products-grid"
+                 id="productsGrid">
+                <!-- Products will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Right Panel - Cart -->
+        <div class="cart-panel">
+            <div class="cart-header">
+                <div class="cart-title">
+                    <span
+                          style="font-size: 20px; vertical-align: middle; margin-right: 4px;">🧾</span>
+                    當前訂單
+                </div>
+                <div
+                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div class="order-number"
+                         id="orderNumber">訂單 #001</div>
+                    <button id="memberBtn"
+                            onclick="openMemberModal()"
+                            style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 4px 10px; border-radius: 12px; font-size: 13px; cursor: pointer;">
+                        👤 會員登入
+                    </button>
+                </div>
+                <!-- Member Info Display -->
+                <div id="memberInfo"
+                     style="display: none; background: rgba(241, 196, 15, 0.1); border: 1px solid rgba(241, 196, 15, 0.3); padding: 8px; border-radius: 8px; margin-top: 8px;">
+                    <div
+                         style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;">
+                        <span style="color: #f1c40f; font-weight: bold;"
+                              id="memberName">王小明 (Gold)</span>
+                        <span style="cursor: pointer;"
+                              onclick="logoutMember()">❌</span>
+                    </div>
+                    <div style="font-size: 12px; color: #ddd;">
+                        點數: <span id="memberPoints">150</span> P
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-items"
+                 id="cartItems">
+                <div class="cart-empty">
+                    <div class="cart-empty-icon">🛒</div>
+                    <div>請選擇商品</div>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>小計</span>
+                    <span id="subtotal">NT$ 0</span>
+                </div>
+                <div class="summary-row"
+                     id="discountRow"
+                     style="display: none; color: #f1c40f;">
+                    <span>會員折扣 (<span id="discountRate">90</span>%)</span>
+                    <span id="discountAmount">- NT$ 0</span>
+                </div>
+                <div class="summary-row"
+                     id="pointsRow"
+                     style="display: none; color: #f1c40f;">
+                    <span>點數折抵</span>
+                    <span id="pointsAmount">- NT$ 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>服務費 (10%)</span>
+                    <span id="serviceFee">NT$ 0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>總計</span>
+                    <span id="total">NT$ 0</span>
+                </div>
+            </div>
+
+            <div class="cart-actions">
+                <button class="action-btn btn-clear"
+                        onclick="clearCart()">清空</button>
+                <button class="action-btn btn-checkout"
+                        id="checkoutBtn"
+                        onclick="openPaymentModal()"
+                        disabled>
+                    結帳
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customization Modal -->
+    <div class="modal"
+         id="customizationModal">
+        <div class="modal-content">
+            <h2 class="modal-title"
+                id="customizationTitle">商品選項</h2>
+            <div id="customizationOptions">
+                <!-- Dynamic Options -->
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel"
+                        onclick="closeCustomizationModal()">取消</button>
+                <button class="modal-btn btn-confirm"
+                        onclick="confirmCustomization()">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal"
+         id="paymentModal">
+        <div class="modal-content">
+            <h2 class="modal-title">選擇付款方式</h2>
+            <div class="payment-methods">
+                <label class="payment-option">
+                    <input type="radio"
+                           name="payment"
+                           value="cash"
+                           checked>
+                    <div class="payment-card">
+                        <div class="payment-icon">💵</div>
+                        <div class="payment-name">現金</div>
+                    </div>
+                </label>
+                <label class="payment-option">
+                    <input type="radio"
+                           name="payment"
+                           value="card">
+                    <div class="payment-card">
+                        <div class="payment-icon">💳</div>
+                        <div class="payment-name">信用卡</div>
+                    </div>
+                </label>
+                <label class="payment-option">
+                    <input type="radio"
+                           name="payment"
+                           value="linepay">
+                    <div class="payment-card">
+                        <div class="payment-icon">💚</div>
+                        <div class="payment-name">LINE Pay</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Points Redemption -->
+        <div id="pointsRedemptionSection"
+             style="display: none; margin-bottom: 24px; padding: 16px; background: rgba(241, 196, 15, 0.1); border-radius: 8px; border: 1px solid rgba(241, 196, 15, 0.3);">
+            <label
+                   style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-dark); font-weight: 500;">
+                <input type="checkbox"
+                       id="usePointsCheckbox"
+                       onchange="togglePointsUsage()">
+                使用點數折抵 (可用: <span id="modalMemberPoints">0</span> P)
+            </label>
+            <div id="pointsInputContainer"
+                 style="margin-top: 8px; display: none;">
+                <input type="number"
+                       id="redeemPointsInput"
+                       class="invoice-input active"
+                       placeholder="輸入折抵點數"
+                       style="width: 100%;"
+                       oninput="calculateTotal()">
+                <div style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">1 點 = 1 元
+                </div>
+            </div>
+        </div>
+
+        <div class="invoice-section">
+            <div class="invoice-title">發票設定</div>
+            <div class="invoice-types">
+                <button class="invoice-btn active"
+                        onclick="setInvoiceType('paper')">紙本發票</button>
+                <button class="invoice-btn"
+                        onclick="setInvoiceType('mobile')">手機條碼</button>
+                <button class="invoice-btn"
+                        onclick="setInvoiceType('donation')">捐贈碼</button>
+                <button class="invoice-btn"
+                        onclick="setInvoiceType('tax')">公司統編</button>
+            </div>
+            <input type="text"
+                   class="invoice-input"
+                   id="mobileInput"
+                   placeholder="請輸入手機條碼 (如: /ABC1234)">
+            <input type="text"
+                   class="invoice-input"
+                   id="donationInput"
+                   placeholder="請輸入捐贈碼 (如: 529)">
+            <input type="text"
+                   class="invoice-input"
+                   id="taxInput"
+                   placeholder="請輸入統一編號">
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn btn-cancel"
+                    onclick="closePaymentModal()">取消</button>
+            <button class="modal-btn btn-confirm"
+                    onclick="confirmPayment()">確認付款</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal"
+         id="successModal">
+        <div class="modal-content success-modal">
+            <div class="success-icon">✓</div>
+            <h2 class="success-title">付款成功!</h2>
+            <div class="success-amount"
+                 id="successAmount">NT$ 0</div>
+            <div class="success-message">
+                訂單編號: <span id="successOrderNumber">#001</span><br>
+                感謝您的光臨
+                <div id="invoiceInfo"
+                     style="margin-top: 12px; font-size: 14px; color: var(--text-dark);"></div>
+            </div>
+            <button class="modal-btn btn-confirm"
+                    style="width: 100%;"
+                    onclick="closeSuccessModal()">
+                完成
+            </button>
+        </div>
+    </div>
+
+    <!-- Clear Cart Confirmation Modal -->
+    <div class="modal"
+         id="clearCartModal">
+        <div class="modal-content"
+             style="text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🗑️</div>
+            <h2 class="modal-title">確定要清空購物車嗎？</h2>
+            <p style="color: var(--text-gray); margin-bottom: 24px;">此動作無法復原，所有已選商品將被移除。</p>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel"
+                        onclick="closeClearCartModal()">取消</button>
+                <button class="modal-btn btn-confirm"
+                        style="background: var(--danger);"
+                        onclick="confirmClearCart()">確認清空</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Login Modal -->
+    <div class="modal"
+         id="memberLoginModal">
+        <div class="modal-content">
+            <h2 class="modal-title">會員登入</h2>
+            <div style="margin-bottom: 24px;">
+                <input type="tel"
+                       id="memberPhoneInput"
+                       class="invoice-input active"
+                       placeholder="請輸入手機號碼"
+                       style="text-align: center; font-size: 24px; letter-spacing: 2px;">
+            </div>
+            <!-- Numpad -->
+            <div
+                 style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('1')">1</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('2')">2</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('3')">3</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('4')">4</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('5')">5</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('6')">6</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('7')">7</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('8')">8</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('9')">9</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="clearPhone()">C</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="appendPhone('0')">0</button>
+                <button class="option-btn"
+                        style="padding: 16px; font-size: 20px;"
+                        onclick="document.getElementById('memberPhoneInput').value = document.getElementById('memberPhoneInput').value.slice(0, -1)">⌫</button>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel"
+                        onclick="closeMemberModal()">取消</button>
+                <button class="modal-btn btn-confirm"
+                        onclick="searchMember()">搜尋會員</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal"
+         id="settingsModal">
+        <div class="modal-content">
+            <h2 class="modal-title">商戶設定</h2>
+            <div class="option-group">
+                <div class="option-title">服務費設定</div>
+                <label
+                       style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px; border: 1px solid var(--border); border-radius: 8px;">
+                    <input type="checkbox"
+                           id="serviceFeeToggle"
+                           style="transform: scale(1.5);">
+                    <span style="font-size: 16px;">收取 10% 服務費</span>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-confirm"
+                        style="width: 100%;"
+                        onclick="saveSettings()">儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Products Data
+        const products = [
+            {
+                id: 1, name: '拿鐵咖啡', price: 120, category: 'coffee', icon: '☕', status: 'active',
+                options: [
+                    { name: '甜度', choices: ['全糖', '少糖', '半糖', '微糖', '無糖'], default: '半糖' },
+                    { name: '冰塊', choices: ['正常冰', '少冰', '微冰', '去冰', '溫', '熱'], default: '少冰' }
+                ]
+            },
+            {
+                id: 2, name: '美式咖啡', price: 90, category: 'coffee', icon: '☕', status: 'active',
+                options: [
+                    { name: '冰塊', choices: ['正常冰', '少冰', '微冰', '去冰', '溫', '熱'], default: '正常冰' }
+                ]
+            },
+            {
+                id: 3, name: '卡布奇諾', price: 110, category: 'coffee', icon: '☕', status: 'active',
+                options: [
+                    { name: '甜度', choices: ['全糖', '少糖', '半糖', '微糖', '無糖'], default: '半糖' }
+                ]
+            },
+            {
+                id: 4, name: '摩卡咖啡', price: 130, category: 'coffee', icon: '☕', status: 'active',
+                options: [
+                    { name: '甜度', choices: ['全糖', '少糖', '半糖', '微糖', '無糖'], default: '微糖' },
+                    { name: '冰塊', choices: ['正常冰', '少冰', '微冰', '去冰', '溫', '熱'], default: '正常冰' }
+                ]
+            },
+            {
+                id: 5, name: '珍珠奶茶', price: 80, category: 'tea', icon: '🧋', status: 'active',
+                options: [
+                    { name: '甜度', choices: ['全糖', '少糖', '半糖', '微糖', '無糖'], default: '全糖' },
+                    { name: '冰塊', choices: ['正常冰', '少冰', '微冰', '去冰', '溫', '熱'], default: '去冰' }
+                ]
+            },
+            {
+                id: 6, name: '綠茶', price: 60, category: 'tea', icon: '🍵', status: 'active',
+                options: [
+                    { name: '甜度', choices: ['全糖', '少糖', '半糖', '微糖', '無糖'], default: '微糖' },
+                    { name: '冰塊', choices: ['正常冰', '少冰', '微冰', '去冰', '溫', '熱'], default: '正常冰' }
+                ]
+            },
+            { id: 7, name: '提拉米蘇', price: 150, category: 'dessert', icon: '🍰', status: 'out_of_stock', options: [] },
+            { id: 8, name: '起司蛋糕', price: 120, category: 'dessert', icon: '🍰', status: 'inactive', options: [] },
+            { id: 9, name: '總匯三明治', price: 110, category: 'meal', icon: '🥪', status: 'active', options: [] },
+            { id: 10, name: '紅茶', price: 60, category: 'tea', icon: '🍵', status: 'active' },
+            { id: 11, name: '烏龍茶', price: 70, category: 'tea', icon: '🍵', status: 'active' },
+            { id: 12, name: '布朗尼', price: 120, category: 'dessert', icon: '🍫', status: 'active' },
+            { id: 13, name: '火腿三明治', price: 110, category: 'meal', icon: '🥪', status: 'active' },
+            { id: 14, name: '鮪魚三明治', price: 120, category: 'meal', icon: '🥪', status: 'active' },
+        ];
+
+        let cart = [];
+        let currentCategory = 'all';
+        let orderCounter = 1;
+        let currentInvoiceType = 'paper';
+        let storeSettings = {
+            enableServiceFee: true,
+            serviceFeeRate: 0.1
+        };
+
+        // Customization State
+        let pendingProduct = null;
+        let currentCustomization = {};
+        let editingCartIndex = -1;
+
+        // Initialize
+        function init() {
+            renderProducts();
+            updateOrderNumber();
+        }
+
+        // Render Products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const filteredProducts = products.filter(p =>
+                (currentCategory === 'all' || p.category === currentCategory) && p.status !== 'inactive'
+            );
+
+            grid.innerHTML = filteredProducts.map(product => {
+                const isOutOfStock = product.status === 'out_of_stock';
+                return `
+                <div class="product-item ${isOutOfStock ? 'out-of-stock' : ''}"
+                     onclick="${isOutOfStock ? '' : `handleProductClick(${product.id})`}"
+                     style="position: relative;">
+                    ${isOutOfStock ? '<div class="out-of-stock-label">售完</div>' : ''}
+                    <div class="product-icon">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">NT$ ${product.price}</div>
+                </div>
+            `}).join('');
+        }
+
+        // Filter Category
+        function filterCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderProducts();
+        }
+
+        // Handle Product Click
+        function handleProductClick(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product.options && product.options.length > 0) {
+                openCustomizationModal(product);
+            } else {
+                addToCart(product);
+            }
+        }
+
+        // Customization Logic
+        function openCustomizationModal(product, cartIndex = -1) {
+            pendingProduct = product;
+            editingCartIndex = cartIndex;
+
+            // Initialize choices
+            if (cartIndex !== -1) {
+                // Loading existing options from cart
+                currentCustomization = { ...cart[cartIndex].options };
+            } else {
+                // Default options
+                currentCustomization = {};
+                product.options.forEach(opt => {
+                    currentCustomization[opt.name] = opt.default || opt.choices[0];
+                });
+            }
+
+            document.getElementById('customizationTitle').textContent =
+                cartIndex !== -1 ? `編輯: ${product.name}` : product.name;
+
+            renderCustomizationOptions();
+            document.getElementById('customizationModal').classList.add('active');
+        }
+
+        function renderCustomizationOptions() {
+            const container = document.getElementById('customizationOptions');
+            container.innerHTML = pendingProduct.options.map(opt => `
+                <div class="option-group">
+                    <div class="option-title">${opt.name}</div>
+                    <div class="option-choices">
+                        ${opt.choices.map(choice => `
+                            <button class="option-btn ${currentCustomization[opt.name] === choice ? 'active' : ''}"
+                                onclick="selectOption('${opt.name}', '${choice}')">
+                                ${choice}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectOption(name, choice) {
+            currentCustomization[name] = choice;
+            renderCustomizationOptions();
+        }
+
+        function closeCustomizationModal() {
+            document.getElementById('customizationModal').classList.remove('active');
+            pendingProduct = null;
+            editingCartIndex = -1;
+            currentCustomization = {};
+        }
+
+        function confirmCustomization() {
+            if (editingCartIndex !== -1) {
+                // Update existing item
+                cart[editingCartIndex].options = { ...currentCustomization };
+            } else {
+                // Add new item with options
+                addToCart(pendingProduct, { ...currentCustomization });
+            }
+            renderCart();
+            closeCustomizationModal();
+        }
+
+
+        // Add to Cart
+        function addToCart(product, options = null) {
+            const existingItem = cart.find(item =>
+                item.product.id === product.id &&
+                JSON.stringify(item.options) === JSON.stringify(options)
+            );
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    product,
+                    quantity: 1,
+                    options: options
+                });
+            }
+
+            renderCart();
+        }
+
+        // Render Cart
+        function renderCart() {
+            const cartItems = document.getElementById('cartItems');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="cart-empty">
+                        <div class="cart-empty-icon">🛒</div>
+                        <div>請選擇商品</div>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                cartItems.innerHTML = cart.map((item, index) => {
+                    const optionsText = item.options
+                        ? Object.values(item.options).join('/')
+                        : '';
+                    const hasOptions = item.product.options && item.product.options.length > 0;
+
+                    return `
+                    <div class="cart-item">
+                        <div class="cart-item-header">
+                            <div class="cart-item-content" onclick="${hasOptions ? `editRequest(${index})` : ''}">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="cart-item-name">${item.product.name}</span>
+                                    ${hasOptions ? '<span style="font-size: 14px; opacity: 0.6; cursor: pointer;" title="點擊修改">✏️</span>' : ''}
+                                </div>
+                                ${optionsText ? `<div class="cart-item-options">${optionsText}</div>` : ''}
+                            </div>
+                            <button class="cart-item-remove" onclick="removeItem(${index})">×</button>
+                        </div>
+                        <div class="cart-item-footer">
+                            <div class="cart-item-qty">
+                                <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                                <span class="qty-value">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                            </div>
+                            <span class="cart-item-price">NT$ ${item.product.price * item.quantity}</span>
+                        </div>
+                    </div>
+                `}).join('');
+                checkoutBtn.disabled = false;
+            }
+
+            updateSummary();
+        }
+
+        function editRequest(index) {
+            const item = cart[index];
+            if (item.product.options && item.product.options.length > 0) {
+                openCustomizationModal(item.product, index);
+            }
+        }
+
+        // Update Quantity
+        function updateQty(index, delta) {
+            cart[index].quantity = Math.max(1, cart[index].quantity + delta);
+            renderCart();
+        }
+
+        // Remove Item
+        function removeItem(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        // Update Summary
+        function updateSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            const serviceFee = storeSettings.enableServiceFee ? Math.round(subtotal * storeSettings.serviceFeeRate) : 0;
+            const total = subtotal + serviceFee;
+
+            document.getElementById('subtotal').textContent = `NT$ ${subtotal}`;
+            document.getElementById('serviceFee').textContent = `NT$ ${serviceFee}`;
+            document.getElementById('total').textContent = `NT$ ${total}`;
+        }
+
+        // Clear Cart
+        function clearCart() {
+            if (cart.length === 0) return;
+            document.getElementById('clearCartModal').classList.add('active');
+        }
+
+        function closeClearCartModal() {
+            document.getElementById('clearCartModal').classList.remove('active');
+        }
+
+        function confirmClearCart() {
+            cart = [];
+            renderCart();
+            closeClearCartModal();
+        }
+
+        // Invoice Logic
+        function setInvoiceType(type) {
+            currentInvoiceType = type;
+
+            // Update buttons
+            document.querySelectorAll('.invoice-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Hide all inputs
+            document.querySelectorAll('.invoice-input').forEach(input => {
+                input.classList.remove('active');
+            });
+
+            // Show relevant input
+            if (type === 'mobile') document.getElementById('mobileInput').classList.add('active');
+            if (type === 'donation') document.getElementById('donationInput').classList.add('active');
+            if (type === 'tax') document.getElementById('taxInput').classList.add('active');
+        }
+
+        // Open Payment Modal
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        // Close Payment Modal
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        // Confirm Payment
+        function confirmPayment() {
+            const total = document.getElementById('total').textContent;
+            const orderNum = document.getElementById('orderNumber').textContent;
+
+            document.getElementById('successAmount').textContent = total;
+            document.getElementById('successOrderNumber').textContent = orderNum.replace('訂單 ', '');
+
+            document.getElementById('successOrderNumber').textContent = orderNum.replace('訂單 ', '');
+
+            // Set Invoice Info
+            let invoiceText = '';
+            if (currentInvoiceType === 'paper') invoiceText = '發票方式: 紙本發票';
+            else if (currentInvoiceType === 'mobile') invoiceText = `手機條碼: ${document.getElementById('mobileInput').value}`;
+            else if (currentInvoiceType === 'donation') invoiceText = `捐贈碼: ${document.getElementById('donationInput').value}`;
+            else if (currentInvoiceType === 'tax') invoiceText = `統一編號: ${document.getElementById('taxInput').value}`;
+            document.getElementById('invoiceInfo').textContent = invoiceText;
+
+            closePaymentModal();
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        // Settings Logic
+        function openSettingsModal() {
+            document.getElementById('serviceFeeToggle').checked = storeSettings.enableServiceFee;
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function saveSettings() {
+            storeSettings.enableServiceFee = document.getElementById('serviceFeeToggle').checked;
+            document.getElementById('settingsModal').classList.remove('active');
+            updateSummary();
+        }
+
+        // Close Success Modal
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('active');
+            cart = [];
+            renderCart();
+            orderCounter++;
+            updateOrderNumber();
+        }
+
+        // Update Order Number
+        function updateOrderNumber() {
+            const orderNum = String(orderCounter).padStart(3, '0');
+            document.getElementById('orderNumber').textContent = `訂單 #${orderNum}`;
+        }
+
+        // Initialize on load
+        init();
+
+        // --- Member & Loyalty Logic ---
+        let currentMember = null;
+        const mockMembers = [
+            { phone: '0912345678', name: '王小明', level: 'Gold', discount: 0.9, points: 150 },
+            { phone: '0988777666', name: '陳美麗', level: 'Bronze', discount: 1.0, points: 30 }
+        ];
+
+        function openMemberModal() {
+            document.getElementById('memberPhoneInput').value = '';
+            document.getElementById('memberLoginModal').classList.add('active');
+            document.getElementById('memberPhoneInput').focus();
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberLoginModal').classList.remove('active');
+        }
+
+        function appendPhone(num) {
+            document.getElementById('memberPhoneInput').value += num;
+        }
+
+        function clearPhone() {
+            document.getElementById('memberPhoneInput').value = '';
+        }
+
+        function searchMember() {
+            const phone = document.getElementById('memberPhoneInput').value;
+            const member = mockMembers.find(m => m.phone === phone);
+
+            if (member) {
+                loginMember(member);
+                closeMemberModal();
+            } else {
+                if (confirm('會員不存在，是否註冊新會員？')) {
+                    // Demo registration
+                    const newByName = prompt('請輸入姓名', '新會員');
+                    if (newByName) {
+                        const newMember = { phone, name: newByName, level: 'Bronze', discount: 1.0, points: 0 };
+                        mockMembers.push(newMember);
+                        loginMember(newMember);
+                        closeMemberModal();
+                    }
+                }
+            }
+        }
+
+        function loginMember(member) {
+            currentMember = member;
+            document.getElementById('memberBtn').style.display = 'none';
+            document.getElementById('memberInfo').style.display = 'block';
+            document.getElementById('memberName').textContent = `${member.name} (${member.level})`;
+            document.getElementById('memberPoints').textContent = member.points;
+
+            // Show discount row if eligible
+            if (member.discount < 1) {
+                document.getElementById('discountRow').style.display = 'flex';
+                document.getElementById('discountRate').textContent = Math.round(member.discount * 100);
+            }
+
+            renderCart();
+        }
+
+        function logoutMember() {
+            currentMember = null;
+            document.getElementById('memberBtn').style.display = 'block';
+            document.getElementById('memberInfo').style.display = 'none';
+            document.getElementById('discountRow').style.display = 'none';
+            document.getElementById('pointsRow').style.display = 'none';
+            renderCart();
+        }
+
+        // --- Updated Payment Logic with Points ---
+        function togglePointsUsage() {
+            const use = document.getElementById('usePointsCheckbox').checked;
+            document.getElementById('pointsInputContainer').style.display = use ? 'block' : 'none';
+            if (!use) {
+                document.getElementById('redeemPointsInput').value = '';
+            } else {
+                // Auto-fill max possible points (limited by total or balance)
+                // For simplicity in demo, just fill 0
+            }
+            calculateTotal();
+        }
+
+        function calculateCartTotal() {
+            // Helper to get raw subtotal
+            return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        }
+
+        // Override renderCart to include discount calculation
+        const originalRenderCart = renderCart;
+        renderCart = function () {
+            // Render items
+            const cartItems = document.getElementById('cartItems');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+            const serviceFeeEl = document.getElementById('serviceFee');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="cart-empty">
+                        <div class="cart-empty-icon">🛒</div>
+                        <div>請選擇商品</div>
+                    </div>
+                `;
+                subtotalEl.innerText = 'NT$ 0';
+                serviceFeeEl.innerText = 'NT$ 0';
+                totalEl.innerText = 'NT$ 0';
+                checkoutBtn.disabled = true;
+
+                // Reset discount display
+                document.getElementById('discountAmount').innerText = '- NT$ 0';
+                return;
+            }
+
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div class="cart-item-header">
+                        <div class="cart-item-content">
+                            <div class="cart-item-name">${item.name}</div>
+                            ${item.options.length > 0 ? `<div class="cart-item-options">${item.options.map(o => o.value).join(', ')}</div>` : ''}
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart(${index})">×</button>
+                    </div>
+                    <div class="cart-item-footer">
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                            <span class="qty-value">${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                        </div>
+                        <div class="cart-item-price">NT$ ${(item.price * item.qty).toLocaleString()}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const subtotal = calculateCartTotal();
+            const serviceRate = 0.1;
+            const serviceFee = Math.round(subtotal * serviceRate);
+
+            // Discount Logic
+            let discount = 0;
+            if (currentMember && currentMember.discount < 1) {
+                discount = Math.round(subtotal * (1 - currentMember.discount));
+                document.getElementById('discountAmount').textContent = `- NT$ ${discount.toLocaleString()}`;
+            }
+
+            const total = subtotal + serviceFee - discount;
+
+            subtotalEl.innerText = `NT$ ${subtotal.toLocaleString()}`;
+            serviceFeeEl.innerText = `NT$ ${serviceFee.toLocaleString()}`;
+            totalEl.innerText = `NT$ ${total.toLocaleString()}`;
+            checkoutBtn.disabled = false;
+        };
+
+        // Override openPaymentModal to setup points
+        const originalOpenPaymentModal = openPaymentModal;
+        openPaymentModal = function () {
+            document.getElementById('paymentModal').classList.add('active');
+
+            // Setup Points Section
+            const pointsSection = document.getElementById('pointsRedemptionSection');
+            if (currentMember) {
+                pointsSection.style.display = 'block';
+                document.getElementById('modalMemberPoints').innerText = currentMember.points;
+                document.getElementById('usePointsCheckbox').checked = false;
+                document.getElementById('pointsInputContainer').style.display = 'none';
+                document.getElementById('redeemPointsInput').value = '';
+            } else {
+                pointsSection.style.display = 'none';
+            }
+        }
+
+        // New function to calculate valid points and total in modal
+        function calculateTotal() {
+            // Re-calculate basic totals (could be refactored)
+            const subtotal = calculateCartTotal();
+            const serviceFee = Math.round(subtotal * 0.1);
+            let discount = 0;
+            if (currentMember && currentMember.discount < 1) discount = Math.round(subtotal * (1 - currentMember.discount));
+
+            let initialTotal = subtotal + serviceFee - discount;
+
+            // Points Logic
+            let pointsDeduced = 0;
+            if (currentMember && document.getElementById('usePointsCheckbox').checked) {
+                const inputVal = parseInt(document.getElementById('redeemPointsInput').value) || 0;
+                // Limit by balance and total amount (assuming 1 point = 1 NTD)
+                const maxPoints = Math.min(currentMember.points, initialTotal);
+
+                if (inputVal > maxPoints) {
+                    // alert('不可超過餘額或訂單金額');
+                    // Just clamp visual feedback or logic? For demo let's accept but valid logic would clamp.
+                }
+                pointsDeduced = inputVal;
+            }
+
+            // We don't display dynamic total in payment modal in this simple demo,
+            // but we will use this logic in confirmPayment.
+            return { initialTotal, pointsDeduced };
+        }
+
+        // Override confirmPayment
+        confirmPayment = function () {
+            const { initialTotal, pointsDeduced } = calculateTotal();
+            const finalTotal = Math.max(0, initialTotal - pointsDeduced);
+
+            // Update Member Points (Demo)
+            if (currentMember) {
+                if (pointsDeduced > 0) {
+                    currentMember.points -= pointsDeduced;
+                    document.getElementById('memberPoints').textContent = currentMember.points;
+                }
+                // Earn points (e.g. 1 point per 100)
+                const earned = Math.floor(finalTotal / 100);
+                if (earned > 0) {
+                    currentMember.points += earned;
+                    // Ideally show this in success modal
+                }
+            }
+
+            // Close Payment Modal
+            closePaymentModal();
+
+            // Show Success
+            document.getElementById('successAmount').innerText = `NT$ ${finalTotal.toLocaleString()}`;
+            document.getElementById('successOrderNumber').innerText = document.getElementById('orderNumber').innerText;
+
+            let info = '';
+            if (pointsDeduced > 0) info += `<div>★ 使用紅利 ${pointsDeduced} 點</div>`;
+
+            // Invoice Info
+            const invoiceType = activeInvoiceType;
+            const invoiceMap = {
+                'paper': '紙本發票',
+                'mobile': '手機條碼: ' + document.getElementById('mobileInput').value,
+                'donation': '捐贈碼: ' + document.getElementById('donationInput').value,
+                'tax': '公司統編: ' + document.getElementById('taxInput').value
+            };
+            info += `<div style="margin-top:4px;">🧾 ${invoiceMap[invoiceType]}</div>`;
+
+            document.getElementById('invoiceInfo').innerHTML = info;
+
+            document.getElementById('successModal').classList.add('active');
+        };
+
+        // Initialize (Reset View)
+        renderCart();

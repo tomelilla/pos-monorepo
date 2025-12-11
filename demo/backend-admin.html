@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <title>Ginger Live 後台管理系統</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2C3E50;
+      --primary-light: #34495E;
+      --accent: #3498DB;
+      --success: #27AE60;
+      --danger: #E74C3C;
+      --warning: #F39C12;
+      --text-dark: #2C3E50;
+      --text-gray: #7F8C8D;
+      --text-light: #BDC3C7;
+      --bg-light: #F8F9FA;
+      --bg-white: #FFFFFF;
+      --border: #E8ECEF;
+      --sidebar-width: 260px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-light);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Login Screen */
+    .login-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #1a252f 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+
+    .login-container.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-box {
+      background: var(--bg-white);
+      padding: 40px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      color: var(--text-gray);
+      margin-bottom: 32px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover {
+      background: var(--primary-light);
+    }
+
+    /* Admin Layout */
+    .admin-layout {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--primary);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-logo {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-menu {
+      padding: 20px 0;
+      flex: 1;
+    }
+
+    .menu-item {
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+
+    .menu-item.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-left-color: var(--accent);
+    }
+
+    .menu-icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: white;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .user-role {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-light);
+      padding: 32px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    /* Data Container (White Box) */
+    .data-container {
+      background: var(--bg-white);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    .data-toolbar {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 8px 36px 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 240px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237F8C8D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E") no-repeat calc(100% - 10px) center;
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-dark);
+      background: white;
+    }
+
+    /* Table Styles */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 16px 24px;
+      background: var(--bg-light);
+      color: var(--text-gray);
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dark);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover {
+      background: #f8f9fa;
+    }
+
+    .product-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .product-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #eee;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .product-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .product-info span {
+      font-size: 12px;
+      color: var(--text-gray);
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-active {
+      background: rgba(39, 174, 96, 0.1);
+      color: var(--success);
+    }
+
+    .status-inactive {
+      background: rgba(127, 140, 141, 0.1);
+      color: var(--text-gray);
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      color: var(--text-gray);
+      transition: color 0.2s;
+      border-radius: 4px;
+    }
+
+    .status-select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 24px;
+    }
+
+    .status-active {
+      background: rgba(39, 174, 96, 0.1);
+      color: var(--success);
+    }
+
+    .status-inactive {
+      background: rgba(127, 140, 141, 0.1);
+      color: var(--text-gray);
+    }
+
+    .status-out_of_stock {
+      background: rgba(243, 156, 18, 0.1);
+      color: var(--warning);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      display: flex;
+      /* Flex layout for sticky header/footer */
+      flex-direction: column;
+      animation: slideIn 0.3s ease;
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      /* Only body scrolls */
+      flex: 1;
+      /* Takes up remaining space */
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      color: var(--text-dark);
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--text-gray);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: var(--bg-light);
+    }
+
+    .btn-secondary {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-dark);
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Tags Input Style */
+    .tags-input-container {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .tag {
+      background: var(--bg-light);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-remove {
+      cursor: pointer;
+      color: var(--text-gray);
+      font-weight: bold;
+    }
+
+    .tags-input {
+      border: none;
+      outline: none;
+      flex: 1;
+      min-width: 120px;
+      font-size: 14px;
+    }
+
+    /* Form Sections */
+    .form-section {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Login Screen -->
+  <div class="login-container"
+       id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">
+        ☕ Ginger Live
+      </div>
+      <div class="login-subtitle">後台管理系統</div>
+      <div class="form-group">
+        <label class="form-label">帳號</label>
+        <input type="text"
+               class="form-input"
+               value="admin@gingerlive.com"
+               readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">密碼</label>
+        <input type="password"
+               class="form-input"
+               value="password"
+               readonly>
+      </div>
+      <button class="login-btn"
+              onclick="login()">登入</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          ☕ Ginger Live
+        </div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="#"
+           class="menu-item">
+          <span class="menu-icon">📊</span>
+          儀表板 (Dashboard)
+        </a>
+        <a href="#"
+           class="menu-item active"
+           onclick="switchView('products')">
+          <span class="menu-icon">📦</span>
+          商品管理 (Products)
+        </a>
+        <a href="#"
+           class="menu-item"
+           onclick="switchView('inventory')">
+          <span class="menu-icon">🏭</span>
+          庫存管理 (Inventory)
+        </a>
+        <a href="#"
+           class="menu-item"
+           onclick="switchView('members')">
+          <span class="menu-icon">👥</span>
+          會員管理 (Members)
+        </a>
+        <a href="#"
+           class="menu-item">
+          <span class="menu-icon">📑</span>
+          菜單設定 (Menu)
+        </a>
+        <a href="#"
+           class="menu-item">
+          <span class="menu-icon">🔔</span>
+          訂單管理 (Orders)
+        </a>
+        <a href="#"
+           class="menu-item">
+          <span class="menu-icon">⚙️</span>
+          系統設定 (Settings)
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">A</div>
+          <div class="user-info">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">店長</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div id="productsView">
+        <div class="page-header">
+          <h1 class="page-title">商品管理</h1>
+          <button class="btn-primary"
+                  onclick="openProductModal()">
+            + 新增商品
+          </button>
+        </div>
+
+        <div class="data-container">
+          <div class="data-toolbar">
+            <input type="text"
+                   class="search-input"
+                   placeholder="搜尋商品...">
+            <select class="filter-select">
+              <option value="all">所有分類</option>
+              <option value="coffee">咖啡</option>
+              <option value="tea">茶飲</option>
+              <option value="dessert">甜點</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th width="40%">商品名稱</th>
+                <th width="15%">分類</th>
+                <th width="15%">價格</th>
+                <th width="15%">狀態</th>
+                <th width="15%">操作</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody">
+              <!-- Data rows will be rendered here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="inventoryView"
+           style="display: none;">
+        <div class="page-header">
+          <h1 class="page-title">庫存/原物料管理</h1>
+          <button class="btn-primary"
+                  onclick="openMaterialModal()">
+            + 新增原物料
+          </button>
+        </div>
+
+        <div class="data-container">
+          <div class="data-toolbar">
+            <input type="text"
+                   class="search-input"
+                   placeholder="搜尋原物料...">
+            <select class="filter-select">
+              <option value="all">所有類別</option>
+              <option value="raw">原物料</option>
+              <option value="packaging">包材</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th width="30%">原物料名稱</th>
+                <th width="15%">單位</th>
+                <th width="15%">當前庫存</th>
+                <th width="15%">安全庫存</th>
+                <th width="15%">成本單價</th>
+                <th width="10%">操作</th>
+              </tr>
+            </thead>
+            <tbody id="materialTableBody">
+              <!-- Material rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Members View -->
+      <div id="membersView"
+           style="display: none;">
+        <div class="page-header">
+          <h1 class="page-title">會員管理</h1>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-primary"
+                    style="background: white; color: var(--primary); border: 1px solid var(--border);"
+                    onclick="openLevelModal()">
+              🏅 設定會員等級
+            </button>
+            <button class="btn-primary"
+                    onclick="alert('此功能尚未實作')">
+              + 新增會員
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display: flex; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border);">
+          <div style="padding: 10px 20px; border-bottom: 2px solid var(--accent); color: var(--accent); font-weight: 600; cursor: pointer;">會員列表</div>
+          <div style="padding: 10px 20px; color: var(--text-gray); cursor: pointer;" onclick="alert('等級設定功能請點擊上方按鈕')">等級規則</div>
+        </div>
+
+        <div class="data-container">
+          <div class="data-toolbar">
+            <input type="text"
+                   class="search-input"
+                   placeholder="搜尋會員 (電話/姓名)...">
+            <select class="filter-select">
+              <option value="all">所有等級</option>
+              <option value="bronze">銅牌會員</option>
+              <option value="gold">金牌會員</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th width="25%">會員資訊</th>
+                <th width="15%">等級</th>
+                <th width="15%">目前點數</th>
+                <th width="15%">累積消費</th>
+                <th width="15%">狀態</th>
+                <th width="15%">操作</th>
+              </tr>
+            </thead>
+            <tbody id="memberTableBody">
+              <!-- Member rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal"
+       id="productModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">新增商品</h3>
+        <button class="btn-close"
+                onclick="closeProductModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <h4 class="section-title">ℹ️ 基本資訊</h4>
+          <div class="form-group">
+            <label class="form-label">商品類型</label>
+            <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio"
+                       name="productType"
+                       value="fnb"
+                       checked
+                       onchange="toggleProductType()">
+                🍽️ 餐飲 (製作)
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio"
+                       name="productType"
+                       value="retail"
+                       onchange="toggleProductType()">
+                🛍️ 零售 (成品)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">商品名稱 (繁體中文)</label>
+            <input type="text"
+                   class="form-input"
+                   id="inputName"
+                   placeholder="例如: 拿鐵咖啡">
+          </div>
+
+          <!-- Retail Only Fields -->
+          <div id="retailFields"
+               style="display: none;">
+            <div class="form-group">
+              <label class="form-label">SKU / 條碼</label>
+              <input type="text"
+                     class="form-input"
+                     id="inputSku"
+                     placeholder="例如: GINGER-CAT-001">
+            </div>
+            <div class="form-group">
+              <label class="form-label">庫存數量</label>
+              <input type="number"
+                     class="form-input"
+                     id="inputStock"
+                     placeholder="0">
+            </div>
+          </div>
+          <!-- End Retail Fields -->
+          <div class="form-group">
+            <label class="form-label">分類</label>
+            <select class="form-input"
+                    id="inputCategory">
+              <option value="coffee">咖啡</option>
+              <option value="tea">茶飲</option>
+              <option value="dessert">甜點</option>
+              <option value="meal">輕食</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">價格</label>
+            <input type="number"
+                   class="form-input"
+                   id="inputPrice"
+                   placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">狀態</label>
+            <div style="display: flex; gap: 16px; margin-top: 8px;">
+              <label style="display: flex; align-items: center; gap: 6px;">
+                <input type="radio"
+                       name="status"
+                       value="active"
+                       checked> 上架
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px;">
+                <input type="radio"
+                       name="status"
+                       value="inactive"> 下架 (隱藏)
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px;">
+                <input type="radio"
+                       name="status"
+                       value="out_of_stock"> 售完 (缺貨)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section"
+           id="sectionCustomization">
+        <h4 class="section-title">🛠️ 客製選項 (餐飲專用)</h4>
+        <div id="customOptionsList">
+          <!-- Option Groups will be added here -->
+        </div>
+        <button class="btn-secondary"
+                style="width: 100%; margin-top: 12px; border-style: dashed;"
+                onclick="addOptionGroup()">
+          + 新增選項群組
+        </button>
+      </div>
+
+      <div class="form-section">
+        <h4 class="section-title">🌐 多語系設定</h4>
+        <div class="form-group">
+          <label class="form-label">商品名稱 (English)</label>
+          <input type="text"
+                 class="form-input"
+                 id="inputNameEn"
+                 placeholder="e.g. Latte">
+        </div>
+        <div class="form-group">
+          <label class="form-label">商品名稱 (日本語)</label>
+          <input type="text"
+                 class="form-input"
+                 id="inputNameJa"
+                 placeholder="例: カフェラテ">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary"
+              onclick="closeProductModal()">取消</button>
+      <button class="btn-primary"
+              onclick="saveProduct()">儲存</button>
+    </div>
+  </div>
+  </div>
+
+  <!-- Material Modal -->
+  <div class="modal"
+       id="materialModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="materialModalTitle">新增原物料</h3>
+        <button class="btn-close"
+                onclick="closeMaterialModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">原物料名稱</label>
+          <input type="text"
+                 class="form-input"
+                 id="matName"
+                 placeholder="例如: 義式咖啡豆">
+        </div>
+        <div class="form-group">
+          <label class="form-label">單位</label>
+          <input type="text"
+                 class="form-input"
+                 id="matUnit"
+                 placeholder="例如: kg, ml, 個">
+        </div>
+        <div class="form-group">
+          <label class="form-label">類別</label>
+          <select class="form-input"
+                  id="matCategory">
+            <option value="raw">原物料 (食材)</option>
+            <option value="packaging">包材 (耗材)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">當前庫存</label>
+          <input type="number"
+                 class="form-input"
+                 id="matStock"
+                 placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">安全庫存 (低於此數值警示)</label>
+          <input type="number"
+                 class="form-input"
+                 id="matSafety"
+                 placeholder="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">成本單價</label>
+          <input type="number"
+                 class="form-input"
+                 id="matCost"
+                 placeholder="0.0">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary"
+                onclick="closeMaterialModal()">取消</button>
+        <button class="btn-primary"
+                onclick="saveMaterial()">儲存</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Member Level Modal -->
+  <div class="modal"
+       id="levelModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>會員等級設定</h3>
+        <button class="btn-close"
+                onclick="closeLevelModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>等級名稱</th>
+              <th>折扣</th>
+              <th>積點倍率</th>
+              <th>升級門檻</th>
+            </tr>
+          </thead>
+          <tbody id="levelTableBody">
+            <!-- Level rows -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary"
+                onclick="closeLevelModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mock Data
+    let products = [
+      {
+        id: 1,
+        name: '拿鐵咖啡',
+        nameEn: 'Latte',
+        nameJa: 'カフェラテ',
+        category: 'coffee',
+        categoryName: '咖啡',
+        price: 120,
+        status: 'active',
+        icon: '☕',
+        customizations: [
+          { title: '尺寸', options: ['中杯', '大杯'] },
+          { title: '冰塊', options: ['去冰', '少冰', '正常'] }
+        ]
+      },
+      { id: 2, name: '美式咖啡', nameEn: 'Americano', nameJa: 'アメリカーノ', category: 'coffee', categoryName: '咖啡', price: 90, status: 'active', icon: '☕', customizations: [] },
+      { id: 3, name: '珍珠奶茶', nameEn: 'Bubble Tea', nameJa: 'タピオカミルクティー', category: 'tea', categoryName: '茶飲', price: 80, status: 'active', icon: '🧋', customizations: [] },
+      { id: 4, name: '提拉米蘇', nameEn: 'Tiramisu', nameJa: 'ティラミス', category: 'dessert', categoryName: '甜點', price: 150, status: 'inactive', icon: '🍰', customizations: [] },
+      {
+        id: 5, name: '火腿三明治', nameEn: 'Ham Sandwich', nameJa: 'ハムサンド',
+        category: 'meal', categoryName: '輕食', price: 110, status: 'active', icon: '🥪',
+        type: 'fnb', customizations: []
+      },
+      {
+        id: 6, name: 'Ginger 貓咪公仔', nameEn: 'Ginger Cat Plush', nameJa: 'ジンジャー猫ぬいぐるみ',
+        category: 'retail', categoryName: '周邊商品', price: 590, status: 'active', icon: '🧸',
+        type: 'retail', sku: 'TOY-CAT-001', stock: 50, customizations: []
+      },
+    ];
+
+    let editingId = null;
+
+    // Dynamic Options Logic
+    function addOptionGroup(data = { title: '', options: [] }) {
+      const container = document.getElementById('customOptionsList');
+      const id = Date.now();
+      const div = document.createElement('div');
+      div.className = 'form-group';
+      div.style.background = '#f8f9fa';
+      div.style.padding = '16px';
+      div.style.borderRadius = '8px';
+      div.style.marginBottom = '12px';
+      div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <input type="text" class="form-input option-title-input" placeholder="選項標題 (如: 甜度)" value="${data.title}" style="width: 70%;">
+                <button type="button" class="action-btn action-delete" onclick="this.parentElement.parentElement.remove()">移除</button>
+            </div>
+            <div class="tags-input-container" onclick="this.querySelector('input').focus()">
+                ${data.options.map(opt => `<span class="tag">${opt}<span class="tag-remove" onclick="removeTag(this)">×</span></span>`).join('')}
+                <input type="text" class="tags-input" placeholder="輸入選項後按 Enter (如: 半糖)" onkeydown="handleTagInput(event)">
+            </div>
+        `;
+      container.appendChild(div);
+    }
+
+    function handleTagInput(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (val) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.innerHTML = `${val}<span class="tag-remove" onclick="removeTag(this)">×</span>`;
+          e.target.before(tag);
+          e.target.value = '';
+        }
+      }
+    }
+
+    function removeTag(el) {
+      el.parentElement.remove();
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      renderMaterials();
+    });
+
+    // View Switching
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+
+      // Update Menu Active State (Simple logic for demo)
+      if (viewName === 'products') document.querySelectorAll('.menu-item')[1].classList.add('active');
+      if (viewName === 'inventory') document.querySelectorAll('.menu-item')[2].classList.add('active');
+
+      document.getElementById('productsView').style.display = viewName === 'products' ? 'block' : 'none';
+      document.getElementById('inventoryView').style.display = viewName === 'inventory' ? 'block' : 'none';
+      document.getElementById('membersView').style.display = viewName === 'members' ? 'block' : 'none';
+
+      // Update Menu Active Logic
+      if (viewName === 'members') document.querySelectorAll('.menu-item')[3].classList.add('active');
+    }
+
+    // --- Product Functions (Existing) ---
+    function renderProducts() {
+      const tbody = document.getElementById('productTableBody');
+      tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>
+                <div class="product-cell">
+                  <div class="product-img">${product.icon || '📦'}</div>
+                  <div class="product-info">
+                    <h4>${product.name}</h4>
+                    <span>${product.nameEn || ''}</span>
+                    ${product.type === 'retail'
+          ? `<div style="font-size:11px; color:#e67e22; margin-top:2px;">🏷️ ${product.sku || 'No SKU'} | 📦 ${product.stock}</div>`
+          : ''}
+                  </div>
+                </div>
+              </td>
+              <td>${product.categoryName}</td>
+              <td>NT$ ${product.price}</td>
+                    <td>
+                        <select class="status-select status-${product.status}" onchange="updateProductStatus(${product.id}, this.value)">
+                            <option value="active" ${product.status === 'active' ? 'selected' : ''}>🟢 上架販售</option>
+                            <option value="inactive" ${product.status === 'inactive' ? 'selected' : ''}>⚪ 下架隱藏</option>
+                            <option value="out_of_stock" ${product.status === 'out_of_stock' ? 'selected' : ''}>🟠 售完/缺貨</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="action-btn action-edit" title="編輯" onclick="editProduct(${product.id})">✏️</button>
+                        <button class="action-btn action-delete" title="刪除" onclick="deleteProduct(${product.id})">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    // Update Status
+    function updateProductStatus(id, newStatus) {
+      const product = products.find(p => p.id === id);
+      if (product) {
+        product.status = newStatus;
+        renderProducts(); // Re-render to update color styles
+      }
+    }
+
+    // CRUD Operations
+    function openProductModal() {
+      editingProductId = null;
+      document.getElementById('modalTitle').textContent = '新增商品';
+
+      // Reset Type
+      document.querySelector('input[name="productType"][value="fnb"]').checked = true;
+      toggleProductType();
+
+      // Clear Basic
+      document.getElementById('inputName').value = '';
+      document.getElementById('inputCategory').value = 'coffee';
+      document.getElementById('inputPrice').value = '';
+
+      // Clear Retail Fields
+      document.getElementById('inputSku').value = '';
+      document.getElementById('inputStock').value = '';
+
+      // Clear Status
+      document.querySelector('input[name="status"][value="active"]').checked = true;
+
+      // Clear Multi-lang
+      document.getElementById('inputNameEn').value = '';
+      document.getElementById('inputNameJa').value = '';
+
+      // Clear Customizations
+      document.getElementById('customOptionsList').innerHTML = '';
+
+      document.getElementById('productModal').classList.add('active');
+    }
+
+    function editProduct(id) {
+      const product = products.find(p => p.id === id);
+      editingProductId = id;
+      document.getElementById('modalTitle').textContent = '編輯商品';
+
+      // Set Type
+      const type = product.type || 'fnb';
+      document.querySelector(`input[name="productType"][value="${type}"]`).checked = true;
+      toggleProductType();
+
+      // Set Basic
+      document.getElementById('inputName').value = product.name;
+      document.getElementById('inputCategory').value = product.category;
+      document.getElementById('inputPrice').value = product.price;
+
+      // Set Retail Fields
+      document.getElementById('inputSku').value = product.sku || '';
+      document.getElementById('inputStock').value = product.stock || '';
+
+      // Set Status
+      const status = product.status || 'active';
+      document.querySelector(`input[name="status"][value="${status}"]`).checked = true;
+
+      // Set Multi-lang
+      document.getElementById('inputNameEn').value = product.nameEn || '';
+      document.getElementById('inputNameJa').value = product.nameJa || '';
+
+      // Set Customizations
+      document.getElementById('customOptionsList').innerHTML = '';
+      if (product.customizations) {
+        product.customizations.forEach(group => {
+          addOptionGroup(group);
+        });
+      }
+
+      document.getElementById('productModal').classList.add('active');
+    }
+
+    function toggleProductType() {
+      const type = document.querySelector('input[name="productType"]:checked').value;
+      const retailFields = document.getElementById('retailFields');
+      const customizationSection = document.getElementById('sectionCustomization');
+
+      if (type === 'retail') {
+        retailFields.style.display = 'block';
+        customizationSection.style.display = 'none';
+      } else {
+        retailFields.style.display = 'none';
+        customizationSection.style.display = 'block';
+      }
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.remove('active');
+    }
+
+    function getCategoryIcon(category) {
+      const icons = {
+        'coffee': '☕', 'tea': '🧋', 'dessert': '🍰', 'meal': '🥪'
+      };
+      return icons[category] || '📦';
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('inputName').value;
+      const category = document.getElementById('inputCategory').value;
+      const categoryName = document.getElementById('inputCategory').options[document.getElementById('inputCategory').selectedIndex].text;
+      const price = parseFloat(document.getElementById('inputPrice').value);
+      const nameEn = document.getElementById('inputNameEn').value;
+      const nameJa = document.getElementById('inputNameJa').value;
+
+      // Get Type
+      const type = document.querySelector('input[name="productType"]:checked').value;
+
+      // Get Retail Data
+      const sku = document.getElementById('inputSku').value;
+      const stock = document.getElementById('inputStock').value; // Keep as string or parkInt depending on logic
+
+      // Get Status radio value
+      const statusRadios = document.getElementsByName('status');
+      let statusValue = 'active';
+      for (let radio of statusRadios) {
+        if (radio.checked) statusValue = radio.value;
+      }
+
+      // Collect Customizations
+      const customizations = [];
+      document.querySelectorAll('#customOptionsList > div').forEach(group => {
+        const title = group.querySelector('.option-title-input').value;
+        const options = Array.from(group.querySelectorAll('.tag')).map(t => t.textContent.replace('×', '').trim());
+        if (title && options.length > 0) {
+          customizations.push({ title, options });
+        }
+      });
+
+      if (!name || !price) {
+        alert('請填寫完整資訊');
+        return;
+      }
+
+      const productData = {
+        name, price, category, status: statusValue, nameEn, nameJa,
+        type: type,
+        categoryName: categoryName,
+        icon: getCategoryIcon(category)
+      };
+
+      if (type === 'retail') {
+        productData.sku = sku;
+        productData.stock = stock ? parseInt(stock) : 0;
+        productData.customizations = []; // Retail has no coffee-like options
+      } else {
+        productData.customizations = customizations;
+        // Clean retail fields if any
+        productData.sku = null;
+        productData.stock = null;
+      }
+
+      if (editingProductId) {
+        // Update
+        const index = products.findIndex(p => p.id === editingProductId);
+        if (index !== -1) {
+          products[index] = { ...products[index], ...productData };
+        }
+      } else {
+        // Create
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, ...productData });
+      }
+
+      closeProductModal();
+      renderProducts();
+    }
+
+    // --- Material Functions (New) ---
+
+    function renderMaterials() {
+      const tbody = document.getElementById('materialTableBody');
+      tbody.innerHTML = materials.map(mat => `
+        <tr>
+          <td>
+            <div style="font-weight:600; color:var(--primary);">${mat.name}</div>
+            <div style="font-size:12px; color:var(--text-gray);">${mat.category === 'raw' ? '原料' : '包材'}</div>
+          </td>
+          <td>${mat.unit}</td>
+          <td>
+             <span style="font-weight:bold; color: ${mat.stock <= mat.safety ? 'var(--danger)' : 'var(--text-dark)'}">
+               ${mat.stock}
+             </span>
+          </td>
+          <td>${mat.safety}</td>
+          <td>$${mat.cost}</td>
+          <td>
+            <button class="action-btn" onclick="openMaterialModal(${mat.id})">✏️</button>
+            <button class="action-btn" onclick="deleteMaterial(${mat.id})">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openMaterialModal(id = null) {
+      editingMaterialId = id;
+      const modal = document.getElementById('materialModal');
+      const title = document.getElementById('materialModalTitle');
+
+      if (id) {
+        const mat = materials.find(m => m.id === id);
+        title.innerText = '編輯原物料';
+        document.getElementById('matName').value = mat.name;
+        document.getElementById('matUnit').value = mat.unit;
+        document.getElementById('matCategory').value = mat.category;
+        document.getElementById('matStock').value = mat.stock;
+        document.getElementById('matSafety').value = mat.safety;
+        document.getElementById('matCost').value = mat.cost;
+      } else {
+        title.innerText = '新增原物料';
+        document.getElementById('matName').value = '';
+        document.getElementById('matUnit').value = '';
+        document.getElementById('matCategory').value = 'raw';
+        document.getElementById('matStock').value = '';
+        document.getElementById('matSafety').value = '';
+        document.getElementById('matCost').value = '';
+      }
+      modal.classList.add('active');
+    }
+
+    function closeMaterialModal() {
+      document.getElementById('materialModal').classList.remove('active');
+      editingMaterialId = null;
+    }
+
+    function saveMaterial() {
+      const name = document.getElementById('matName').value;
+      const unit = document.getElementById('matUnit').value;
+      const category = document.getElementById('matCategory').value;
+      const stock = parseFloat(document.getElementById('matStock').value);
+      const safety = parseFloat(document.getElementById('matSafety').value);
+      const cost = parseFloat(document.getElementById('matCost').value);
+
+      if (!name || !unit || isNaN(stock)) {
+        alert('請填寫完整資訊');
+        return;
+      }
+
+      const data = { name, unit, category, stock, safety, cost };
+
+      if (editingMaterialId) {
+        const idx = materials.findIndex(m => m.id === editingMaterialId);
+        if (idx !== -1) materials[idx] = { ...materials[idx], ...data };
+      } else {
+        const newId = materials.length > 0 ? Math.max(...materials.map(m => m.id)) + 1 : 1;
+        materials.push({ id: newId, ...data });
+      }
+
+      closeMaterialModal();
+      renderMaterials();
+    }
+
+    function deleteMaterial(id) {
+      if (confirm('確定要刪除此原物料嗎？')) {
+        materials = materials.filter(m => m.id !== id);
+        renderMaterials();
+      }
+    }
+
+    function deleteProduct(id) {
+      if (confirm('確定要刪除此商品嗎？')) {
+        products = products.filter(p => p.id !== id);
+      }
+    }
+
+
+    // --- Member Functions ---
+    let members = [
+      { id: 1, name: '王小明', phone: '0912345678', level: 'Gold', points: 150, spending: 12500, status: 'active' },
+      { id: 2, name: '陳美麗', phone: '0988777666', level: 'Bronze', points: 30, spending: 2800, status: 'active' },
+      { id: 3, name: '林大山', phone: '0955112233', level: 'Silver', points: 85, spending: 8900, status: 'inactive' }
+    ];
+
+    let levels = [
+      { id: 1, name: '銅牌會員', discount: 1.0, multiplier: 1.0, threshold: 0 },
+      { id: 2, name: '銀牌會員', discount: 0.95, multiplier: 1.2, threshold: 5000 },
+      { id: 3, name: '金牌會員', discount: 0.9, multiplier: 1.5, threshold: 10000 }
+    ];
+
+    function renderMembers() {
+      const tbody = document.getElementById('memberTableBody');
+      tbody.innerHTML = members.map(m => `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${m.name}</div>
+            <div style="font-size:12px; color:var(--text-gray);">${m.phone}</div>
+          </td>
+          <td><span class="status-badge" style="background:${getLevelColor(m.level)}; color:white;">${m.level}</span></td>
+          <td style="color:var(--accent); font-weight:bold;">${m.points} P</td>
+          <td>$${m.spending.toLocaleString()}</td>
+          <td>
+            <span class="status-badge ${m.status === 'active' ? 'status-active' : 'status-inactive'}">
+              ${m.status === 'active' ? '正常' : '停用'}
+            </span>
+          </td>
+          <td>
+             <button class="action-btn">✏️</button>
+             <button class="action-btn">📜</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function getLevelColor(level) {
+      if (level === 'Gold') return '#f1c40f'; // Gold
+      if (level === 'Silver') return '#bdc3c7'; // Silver
+      return '#cd7f32'; // Bronze
+    }
+
+    function openLevelModal() {
+      renderLevels();
+      document.getElementById('levelModal').classList.add('active');
+    }
+
+    function closeLevelModal() {
+      document.getElementById('levelModal').classList.remove('active');
+    }
+
+    function renderLevels() {
+      const tbody = document.getElementById('levelTableBody');
+      tbody.innerHTML = levels.map(l => `
+        <tr>
+          <td><b>${l.name}</b></td>
+          <td>${l.discount === 1 ? '-' : Math.round((1 - l.discount) * 100) + '% OFF'}</td>
+          <td>x${l.multiplier}</td>
+          <td>$${l.threshold.toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        renderProducts();
+        renderMaterials();
+        renderMembers();
+    });
+  </script>
+</body>
+
+</html>
