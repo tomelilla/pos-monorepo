@@ -184,7 +184,32 @@ Authentication: `Bearer <token>`
 }
 ```
 
-### 2.2 庫存/ERP 管理 (Inventory)
+### 2.2 客製化選項庫管理 (Option Templates)
+
+針對全域客製化選項範本（如：標準甜度、冰塊）的管理接口。
+
+| Method | Endpoint | Description | Query Params / Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/option-templates` | 取得選項範本列表 | `?type=sugar` |
+| `POST` | `/option-templates` | 建立新範本 | `{ name, type, options_config }` |
+| `GET` | `/option-templates/{id}` | 取得範本詳情 | - |
+| `PUT` | `/option-templates/{id}` | 更新範本 | `{ name, options_config... }` |
+| `DELETE` | `/option-templates/{id}` | 刪除範本 | - |
+
+**Request Body Example (Create Template):**
+```json
+{
+  "name": "標準甜度 (Standard Sugar)",
+  "type": "sugar",
+  "options_config": [
+    { "name": "無糖", "price": 0, "is_default": false },
+    { "name": "半糖", "price": 0, "is_default": true },
+    { "name": "全糖", "price": 0, "is_default": false }
+  ]
+}
+```
+
+### 2.3 庫存/ERP 管理 (Inventory)
 
 | Method | Endpoint | Description | 說明 |
 | :--- | :--- | :--- | :--- |
@@ -204,7 +229,7 @@ Authentication: `Bearer <token>`
 }
 ```
 
-### 2.3 訂單與報表 (Orders & Reports)
+### 2.4 訂單與報表 (Orders & Reports)
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |

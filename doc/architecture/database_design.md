@@ -383,14 +383,17 @@ CREATE TABLE product_customizations (
     default_value VARCHAR(50) NULL COMMENT '預設值',
     is_required BOOLEAN DEFAULT FALSE COMMENT '是否必選',
     sort_order INT DEFAULT 0 COMMENT '排序順序',
+    option_template_id INT UNSIGNED NULL COMMENT '引用全域範本 ID (若有值則優先使用範本設定)',
     status ENUM('active', 'inactive') DEFAULT 'active' COMMENT '狀態',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '建立時間',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新時間',
     
     INDEX idx_product_id (product_id),
     INDEX idx_customization_type (customization_type),
+    INDEX idx_template_id (option_template_id),
     INDEX idx_status (status),
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (option_template_id) REFERENCES option_templates(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='商品客製化選項表';
 ```
 
@@ -432,16 +435,56 @@ CREATE TABLE product_customization_translations (
 ```json
 {
   "customization_id": 1,
-  "locale": "en-US",
-  "name": "Sugar Level",
-  "options": ["No Sugar", "Light", "Half", "Less", "Regular"]
-}
-{
-  "customization_id": 1,
   "locale": "ja-JP",
   "name": "甘さ",
   "options": ["無糖", "微糖", "半分", "少なめ", "普通"]
 }
+```
+
+---
+
+#### 2.8 option_templates (全域選項範本)
+
+全域管理的客製化選項範本 (如: 標準甜度、標準冰塊)。
+
+```sql
+CREATE TABLE option_templates (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY COMMENT '範本 ID',
+    uid CHAR(26) UNIQUE NOT NULL COMMENT '範本唯一識別碼',
+    name VARCHAR(100) NOT NULL COMMENT '範本名稱 (後台管理用)',
+    customization_type ENUM('sugar', 'ice', 'milk', 'temperature', 'spice', 'other') NOT NULL COMMENT '客製化類型',
+    options_config JSON NOT NULL COMMENT '選項配置 (包含選項名稱與加價規則)',
+    is_active BOOLEAN DEFAULT TRUE COMMENT '是否啟用',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_uid (uid),
+    INDEX idx_type (customization_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='全域選項範本';
+```
+
+**options_config JSON 範例:**
+```json
+[
+  {"name": "無糖", "price": 0, "is_default": false},
+  {"name": "半糖", "price": 0, "is_default": true},
+  {"name": "全糖", "price": 0, "is_default": false}
+]
+```
+
+#### 2.9 option_template_translations (全域選項範本翻譯)
+
+```sql
+CREATE TABLE option_template_translations (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    template_id INT UNSIGNED NOT NULL,
+    locale VARCHAR(10) NOT NULL,
+    options_config_translated JSON NOT NULL COMMENT '翻譯後的選項名稱',
+    
+    UNIQUE KEY uk_template_locale (template_id, locale),
+    FOREIGN KEY (template_id) REFERENCES option_templates(id) ON DELETE CASCADE,
+    FOREIGN KEY (locale) REFERENCES locales(code) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='選項範本翻譯';
 ```
 
 ---
